@@ -1,4 +1,5 @@
 /** Keyless Open-Meteo clients. Everything runs in the visitor's browser. */
+import riyadhSample from "@/data/riyadh-2026-07-20.json";
 
 export interface Place {
   name: string;
@@ -126,12 +127,34 @@ export function localHourIso(nowMs: number, utcOffsetSeconds: number): string {
   return `${new Date(nowMs + utcOffsetSeconds * 1000).toISOString().slice(0, 13)}:00`;
 }
 
+/** Repeat views within 20 minutes reuse the answer, to respect the free API. */
+const cache = new Map<string, { at: number; data: Conditions }>();
+const CACHE_MS = 20 * 60 * 1000;
+
+export const RIYADH: Place = {
+  name: "Riyadh",
+  region: "Riyadh Region",
+  country: "Saudi Arabia",
+  countryCode: "SA",
+  latitude: 24.68773,
+  longitude: 46.72185,
+};
+
+/** Real Open-Meteo data saved on 30 Dec 2026, used only if the API is down. */
+export function savedSample(): Conditions {
+  return { place: RIYADH, mode: "sample", nowIso: null, hours: riyadhSample };
+}
+
 /** Live two-day forecast, or a past day when replayDate is given. */
 export async function loadConditions(
   place: Place,
   replayDate: string | null,
   signal?: AbortSignal,
 ): Promise<Conditions> {
+  const cacheKey = `${place.latitude},${place.longitude},${replayDate ?? "live"}`;
+  const cached = cache.get(cacheKey);
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.data;
+
   const base = {
     latitude: String(place.latitude),
     longitude: String(place.longitude),
@@ -156,7 +179,7 @@ export async function loadConditions(
   if (hours.length < 12) {
     throw new Error("There is not enough air data for this place and day.");
   }
-  return {
+  const data: Conditions = {
     place,
     mode: replayDate ? "replay" : "live",
     nowIso: replayDate
@@ -164,4 +187,6 @@ export async function loadConditions(
       : localHourIso(Date.now(), weather.utc_offset_seconds),
     hours,
   };
+  cache.set(cacheKey, { at: Date.now(), data });
+  return data;
 }
