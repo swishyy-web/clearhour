@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), sans-serif;
+  --color-page: #eef2f1;
+  --color-ink: #10292e;
+  --color-soft: #4b6166;
+  --color-line: #cfd9d8;
+  --color-deep: #10343a;
+  --color-brand: #0b6670;
+  --color-go: #1d7f5c;
+  --color-care: #e0a11b;
+  --color-avoid: #b3372a;
+  --color-go-tint: #e2f1ea;
+  --color-care-tint: #fbf0d6;
+  --color-avoid-tint: #f8e4e0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: var(--color-brand);
+}
+
+/* Avoid hours carry stripes as well as colour, for colour-blind readers. */
+.bar-avoid {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.28) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+@layer components {
+  .field {
+    @apply h-11 w-full rounded-lg border border-line bg-white px-3 text-base text-ink;
+  }
+  .panel {
+    @apply rounded-2xl bg-white p-4 sm:p-6;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(16 41 46 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
