@@ -48,10 +48,17 @@ export function EvidenceDrawer() {
             </p>
           </section>
           <section>
+            <h3 className="text-lg font-bold">How it was tested</h3>
+            <p className="mt-2">
+              The planner was run on every day from 1 December 2025 to 30 November 2026 in Riyadh, Jeddah, Cairo, Karachi, Delhi, Dhaka, Lagos and Mexico City, using each person’s default times. The ratings, not people’s health, were measured. The Saudi midday ban was left out, so obeying the law is not counted as a benefit. The data is modelled hourly air and weather, not street sensors. Anyone can repeat it with <code>npm run backtest</code>.
+            </p>
+          </section>
+          <section>
             <h3 className="text-lg font-bold">What this tool cannot tell you</h3>
             <ul className="mt-2 list-disc space-y-2 pl-5">
               <li>Your personal chance of getting ill. It compares exposure between choices; it does not predict disease.</li>
-              <li>The air on your exact street. The global model has cells about 45 km wide, so roads and dust sites can be worse. Enter a local sensor reading to correct it.</li>
+              <li>The air on your exact street. The global model has cells about 45 km wide, so roads and dust sites can be worse. Enter a local sensor reading to correct PM2.5.</li>
+              <li>Exact dust levels in Riyadh. Over the test year the model averaged 148 µg/m³ of PM2.5 there. A published long-term average is 48. Compare the hours rather than trust the exact numbers, in Jeddah too.</li>
               <li>An official hourly AQI. The AQI is defined for 24-hour averages. We use its limits on hourly values as a screening signal.</li>
               <li>Whether a dose is safe. No safe threshold is claimed, and the dose covers PM2.5 only.</li>
               <li>How acclimatised someone is, or what heavy clothing adds to heat.</li>

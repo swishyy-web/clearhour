@@ -218,6 +218,16 @@ export const SOURCES: Source[] = [
     usedFor:
       "All hourly PM2.5, PM10, ozone, temperature and humidity values. Licensed CC BY 4.0.",
   },
+  {
+    id: "saudi-pm25",
+    group: "Data",
+    title: "Variability and Trends of PM2.5 Across Different Climatic Zones in Saudi Arabia (Munir et al.)",
+    publisher: "Atmosphere",
+    year: "2025",
+    url: "https://doi.org/10.3390/atmos16040463",
+    usedFor:
+      "Check on the live model: Riyadh's PM2.5 averaged 47.58 µg/m³ over 2001–2023 in a different dataset (MERRA-2).",
+  },
 ];
 
 export const sourceById = (id: string): Source => {

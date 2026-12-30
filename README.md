@@ -27,6 +27,26 @@ It can also replay real past days back to September 2022, correct the forecast w
 
 ![Inside the airway while the planned hours pass, with the inhaled dose counting up](docs/airway.jpg)
 
+## Does it help? A full-year test
+
+`npm run backtest` downloads real hourly data and runs the app's own planner on every day from 1 December 2025 to 30 November 2026, in eight cities, for the four people in the app's menu: 11,648 plans. Each person's default time is compared with ClearHour's choice.
+
+| | Hours rated Avoid | PM2.5 breathed in |
+| --- | --- | --- |
+| Usual time | 21,679 | baseline |
+| ClearHour, knowing that day's data (best case) | 15,164 (**30% fewer**) | 20% less* |
+| ClearHour, choosing with only the day before's data (crude forecast) | 16,760 (**23% fewer**) | 8% less* |
+
+\* The PM2.5 result depends heavily on two cities where the model looks unreliable. In Riyadh it averaged 148 µg/m³ of PM2.5 over the test year, against 48 over 2001–2023 in a published study using another dataset ([Munir et al., 2025](https://doi.org/10.3390/atmos16040463)), and it rose about fivefold between 2023 and 2026. We found this after the first run. Without Riyadh and Jeddah, Avoid hours fall by **41%** (32% with the day before's data), but PM2.5 breathed in falls by only **7%**, and rises 2% with the day before's data. All eight cities stay in the table because they were chosen in advance.
+
+What it does not fix:
+
+- On 38% of days even the best start had an Avoid hour. In Riyadh that was nearly every day, mostly because of PM10 dust and heat.
+- On 19% of days the advice meant breathing in **more** PM2.5, to escape worse heat or another pollutant. Over the year this made the Cairo delivery rider's dose 4% higher.
+- It measures ratings and exposure, not illness. The "usual" times are our own defaults, and the data is modelled, not from street sensors.
+
+The Saudi midday ban is left out of the test, so obeying the law is not counted as a benefit. Results for every city and person are in `src/data/backtest.json`.
+
 ## Run it
 
 You need Node.js 24. There are no API keys and no environment variables.
@@ -38,9 +58,10 @@ npm run dev        # http://localhost:3000
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs the 50 unit tests |
+| `npm test` | Runs the 53 unit tests |
 | `npm run typecheck` | Checks types |
 | `npm run lint` | Runs ESLint |
+| `npm run backtest` | Repeats the full-year test (downloads about 5 MB once) |
 | `npm run build` | Writes the static site to `out/` |
 
 **Deploy:** in the GitHub repository, open Settings, Pages, and set Source to "GitHub Actions". Each push to `main` then tests and publishes the site.
@@ -80,6 +101,7 @@ src/
     ProfileForm.tsx    who is going out, and the plan
     DayRibbon.tsx      24-hour chart and table
     Simulator.tsx      intervention simulator
+    YearTest.tsx       results of the full-year test
     ShiftCard.tsx      message to copy or share
     EvidenceDrawer.tsx method, limits and sources
     VerdictBadge.tsx   Go, Take care, Avoid
@@ -92,16 +114,19 @@ src/
     science.ts         thresholds and exposure maths
     openmeteo.ts       data client
     planner.ts         window finder and simulator model
+    presets.ts         the four people in the menu
     card.ts            English and Arabic message
     sources.ts         every citation used in the app
     *.test.ts          unit tests
-  data/                one saved real day, for when the API is down
+  data/                one saved real day, and the full-year test results
+scripts/backtest.mjs   the full-year test
 ```
 
 ## Limits
 
 - It compares choices. It does not predict anyone's illness, and it does not claim any dose is safe.
-- The global air model has cells about 45 km wide, so a busy road or building site can be much worse. A local sensor reading helps.
+- The global air model has cells about 45 km wide, so a busy road or building site can be much worse. A local sensor reading corrects PM2.5.
+- Dust in Saudi cities may read too high (see the full-year test). The app says so there.
 - The AQI is defined for 24-hour averages. ClearHour uses its limits on hourly values as a screening signal.
 - The dose covers PM2.5 only. Breathing rates are group averages.
 - The 50% default for an N95 without a fit test and the 45% default for an air cleaner are our assumptions. Both can be changed, within limits taken from the sources.
@@ -139,6 +164,7 @@ Claude Opus 5.6 (Anthropic), used through Claude Code, wrote most of the code, t
 18. [Assigned Protection Factors for the Revised Respiratory Protection Standard](<https://www.osha.gov/sites/default/files/publications/3352-APF-respirators.pdf>). US Occupational Safety and Health Administration, 2009. Upper limit for the mask slider: a protection factor of 10 (90% less) for fit-tested half masks, including filtering facepieces.
 19. [Wildfire Smoke Course: Strategies to Reduce Exposure Outdoors](<https://www.epa.gov/wildfire-smoke-course/strategies-reduce-exposure-outdoors>). US Environmental Protection Agency, Accessed 2026. Mask cautions: surgical and dust masks do not work for smoke, respirators do not fit very young children, and they can add to heat illness risk.
 20. [Open-Meteo weather, air quality and geocoding APIs](<https://open-meteo.com/en/docs/air-quality-api>). Open-Meteo, using Copernicus CAMS air quality data, Live. All hourly PM2.5, PM10, ozone, temperature and humidity values. Licensed CC BY 4.0.
+21. [Variability and Trends of PM2.5 Across Different Climatic Zones in Saudi Arabia (Munir et al.)](<https://doi.org/10.3390/atmos16040463>). Atmosphere, 2025. Check on the live model: Riyadh's PM2.5 averaged 47.58 µg/m³ over 2001–2023 in a different dataset (MERRA-2).
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0. Air quality data from the Copernicus Atmosphere Monitoring Service (CAMS ENSEMBLE and global forecasts).
 

@@ -7,7 +7,8 @@
     "build": "next build",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "backtest": "node scripts/backtest.mjs"
   },
   "dependencies": {
     "lenis": "^1.3.32",

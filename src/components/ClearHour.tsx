@@ -6,11 +6,13 @@ import { CitySearch } from "./CitySearch";
 import { HourDock } from "./HourDock";
 import { DayRibbon } from "./DayRibbon";
 import { EvidenceDrawer } from "./EvidenceDrawer";
-import { PRESETS, ProfileForm } from "./ProfileForm";
+import { PRESETS } from "@/lib/presets";
+import { ProfileForm } from "./ProfileForm";
 import { ShiftCard } from "./ShiftCard";
 import { Simulator } from "./Simulator";
 import { Stage, type Ride } from "./Stage";
 import { VerdictBadge } from "./VerdictBadge";
+import { YearTest } from "./YearTest";
 import {
   REPLAY_MIN, RIYADH, loadConditions, savedSample, type Conditions, type Place,
 } from "@/lib/openmeteo";
@@ -237,6 +239,8 @@ export function ClearHour() {
             </div>
           </section>
 
+          <YearTest who={ride.who} />
+
           {ride.best && (
             <ShiftCard input={{ city: conditions.place.name, date: view.date, planned: ride.planned, best: ride.best, hours: ride.hours, earliest: plan.earliest, latest: plan.latest }} />
           )}
@@ -317,9 +321,10 @@ export function ClearHour() {
                 >
                   See it from the inside <ArrowDown className="size-5" aria-hidden />
                 </button>
-                <p className="text-sm text-white/85">
+                <p className="max-w-xl text-sm text-white/85">
                   {conditions.place.name}, {niceDate(view.date)}. {conditions.mode === "live" ? "Live forecast" : conditions.mode === "replay" ? "Replay of a past day" : "Saved real data, not live"}
                   {view.factor !== 1 && ", adjusted to your sensor"}.
+                  {conditions.place.countryCode === "SA" && " Dust may read too high in Saudi cities, so compare the hours rather than trust the exact numbers."}
                 </p>
                 </div>
               </>

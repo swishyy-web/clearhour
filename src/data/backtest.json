@@ -1,0 +1,406 @@
+{
+ "from": "2025-12-01",
+ "to": "2026-11-30",
+ "all": {
+  "days": 11648,
+  "doseCut": 20.3,
+  "doseCutDayBefore": 7.5,
+  "avoidPlanned": 21679,
+  "avoidSameDay": 15164,
+  "avoidDayBefore": 16760,
+  "moreDustDays": 2255,
+  "noGoodDays": 4375
+ },
+ "withoutSaudi": {
+  "days": 8736,
+  "doseCut": 6.6,
+  "doseCutDayBefore": -2.3,
+  "avoidPlanned": 12207,
+  "avoidSameDay": 7156,
+  "avoidDayBefore": 8316,
+  "moreDustDays": 2102,
+  "noGoodDays": 2094
+ },
+ "people": [
+  {
+   "name": "Delivery rider",
+   "total": {
+    "days": 2912,
+    "doseCut": 26.3,
+    "doseCutDayBefore": 10,
+    "avoidPlanned": 4337,
+    "avoidSameDay": 3228,
+    "avoidDayBefore": 3702,
+    "moreDustDays": 517,
+    "noGoodDays": 868
+   },
+   "cities": {
+    "Riyadh": {
+     "days": 364,
+     "doseCut": 37.6,
+     "doseCutDayBefore": 14,
+     "avoidPlanned": 1441,
+     "avoidSameDay": 1390,
+     "avoidDayBefore": 1421,
+     "moreDustDays": 0,
+     "noGoodDays": 349
+    },
+    "Jeddah": {
+     "days": 364,
+     "doseCut": 40.6,
+     "doseCutDayBefore": 25.8,
+     "avoidPlanned": 1154,
+     "avoidSameDay": 702,
+     "avoidDayBefore": 841,
+     "moreDustDays": 38,
+     "noGoodDays": 197
+    },
+    "Cairo": {
+     "days": 364,
+     "doseCut": -4,
+     "doseCutDayBefore": -17.2,
+     "avoidPlanned": 33,
+     "avoidSameDay": 8,
+     "avoidDayBefore": 35,
+     "moreDustDays": 157,
+     "noGoodDays": 3
+    },
+    "Karachi": {
+     "days": 364,
+     "doseCut": 16.1,
+     "doseCutDayBefore": 7.5,
+     "avoidPlanned": 182,
+     "avoidSameDay": 6,
+     "avoidDayBefore": 38,
+     "moreDustDays": 65,
+     "noGoodDays": 5
+    },
+    "Delhi": {
+     "days": 364,
+     "doseCut": 12.3,
+     "doseCutDayBefore": 0,
+     "avoidPlanned": 995,
+     "avoidSameDay": 850,
+     "avoidDayBefore": 974,
+     "moreDustDays": 23,
+     "noGoodDays": 229
+    },
+    "Dhaka": {
+     "days": 364,
+     "doseCut": 7.7,
+     "doseCutDayBefore": -1.6,
+     "avoidPlanned": 523,
+     "avoidSameDay": 272,
+     "avoidDayBefore": 380,
+     "moreDustDays": 80,
+     "noGoodDays": 85
+    },
+    "Lagos": {
+     "days": 364,
+     "doseCut": 2,
+     "doseCutDayBefore": -7.8,
+     "avoidPlanned": 8,
+     "avoidSameDay": 0,
+     "avoidDayBefore": 6,
+     "moreDustDays": 125,
+     "noGoodDays": 0
+    },
+    "Mexico City": {
+     "days": 364,
+     "doseCut": 5.6,
+     "doseCutDayBefore": -6,
+     "avoidPlanned": 1,
+     "avoidSameDay": 0,
+     "avoidDayBefore": 7,
+     "moreDustDays": 29,
+     "noGoodDays": 0
+    }
+   }
+  },
+  {
+   "name": "Building crew",
+   "total": {
+    "days": 2912,
+    "doseCut": 14.5,
+    "doseCutDayBefore": 4.6,
+    "avoidPlanned": 15095,
+    "avoidSameDay": 10378,
+    "avoidDayBefore": 11200,
+    "moreDustDays": 1062,
+    "noGoodDays": 1949
+   },
+   "cities": {
+    "Riyadh": {
+     "days": 364,
+     "doseCut": 23.7,
+     "doseCutDayBefore": 9.4,
+     "avoidPlanned": 2868,
+     "avoidSameDay": 2810,
+     "avoidDayBefore": 2861,
+     "moreDustDays": 4,
+     "noGoodDays": 357
+    },
+    "Jeddah": {
+     "days": 364,
+     "doseCut": 26.6,
+     "doseCutDayBefore": 18.5,
+     "avoidPlanned": 2754,
+     "avoidSameDay": 2076,
+     "avoidDayBefore": 2184,
+     "moreDustDays": 57,
+     "noGoodDays": 348
+    },
+    "Cairo": {
+     "days": 364,
+     "doseCut": -8.1,
+     "doseCutDayBefore": -17.6,
+     "avoidPlanned": 925,
+     "avoidSameDay": 257,
+     "avoidDayBefore": 312,
+     "moreDustDays": 254,
+     "noGoodDays": 114
+    },
+    "Karachi": {
+     "days": 364,
+     "doseCut": 6,
+     "doseCutDayBefore": 1.7,
+     "avoidPlanned": 1747,
+     "avoidSameDay": 756,
+     "avoidDayBefore": 845,
+     "moreDustDays": 126,
+     "noGoodDays": 219
+    },
+    "Delhi": {
+     "days": 364,
+     "doseCut": 8.7,
+     "doseCutDayBefore": -0.2,
+     "avoidPlanned": 2465,
+     "avoidSameDay": 2220,
+     "avoidDayBefore": 2342,
+     "moreDustDays": 39,
+     "noGoodDays": 332
+    },
+    "Dhaka": {
+     "days": 364,
+     "doseCut": 3.2,
+     "doseCutDayBefore": -3.7,
+     "avoidPlanned": 2327,
+     "avoidSameDay": 1508,
+     "avoidDayBefore": 1698,
+     "moreDustDays": 135,
+     "noGoodDays": 326
+    },
+    "Lagos": {
+     "days": 364,
+     "doseCut": -7.9,
+     "doseCutDayBefore": -10,
+     "avoidPlanned": 1980,
+     "avoidSameDay": 748,
+     "avoidDayBefore": 915,
+     "moreDustDays": 234,
+     "noGoodDays": 250
+    },
+    "Mexico City": {
+     "days": 364,
+     "doseCut": -15.8,
+     "doseCutDayBefore": -26.6,
+     "avoidPlanned": 29,
+     "avoidSameDay": 3,
+     "avoidDayBefore": 43,
+     "moreDustDays": 213,
+     "noGoodDays": 3
+    }
+   }
+  },
+  {
+   "name": "Child with asthma",
+   "total": {
+    "days": 2912,
+    "doseCut": 30.2,
+    "doseCutDayBefore": 12.7,
+    "avoidPlanned": 1121,
+    "avoidSameDay": 786,
+    "avoidDayBefore": 933,
+    "moreDustDays": 290,
+    "noGoodDays": 786
+   },
+   "cities": {
+    "Riyadh": {
+     "days": 364,
+     "doseCut": 41.1,
+     "doseCutDayBefore": 18.4,
+     "avoidPlanned": 356,
+     "avoidSameDay": 349,
+     "avoidDayBefore": 357,
+     "moreDustDays": 2,
+     "noGoodDays": 349
+    },
+    "Jeddah": {
+     "days": 364,
+     "doseCut": 30.5,
+     "doseCutDayBefore": 7.7,
+     "avoidPlanned": 289,
+     "avoidSameDay": 171,
+     "avoidDayBefore": 216,
+     "moreDustDays": 25,
+     "noGoodDays": 171
+    },
+    "Cairo": {
+     "days": 364,
+     "doseCut": 16.3,
+     "doseCutDayBefore": 3.1,
+     "avoidPlanned": 8,
+     "avoidSameDay": 2,
+     "avoidDayBefore": 6,
+     "moreDustDays": 90,
+     "noGoodDays": 2
+    },
+    "Karachi": {
+     "days": 364,
+     "doseCut": 23.8,
+     "doseCutDayBefore": 13.6,
+     "avoidPlanned": 40,
+     "avoidSameDay": 1,
+     "avoidDayBefore": 11,
+     "moreDustDays": 27,
+     "noGoodDays": 1
+    },
+    "Delhi": {
+     "days": 364,
+     "doseCut": 27.1,
+     "doseCutDayBefore": 15.5,
+     "avoidPlanned": 274,
+     "avoidSameDay": 203,
+     "avoidDayBefore": 242,
+     "moreDustDays": 12,
+     "noGoodDays": 203
+    },
+    "Dhaka": {
+     "days": 364,
+     "doseCut": 21.1,
+     "doseCutDayBefore": 11.3,
+     "avoidPlanned": 154,
+     "avoidSameDay": 60,
+     "avoidDayBefore": 98,
+     "moreDustDays": 28,
+     "noGoodDays": 60
+    },
+    "Lagos": {
+     "days": 364,
+     "doseCut": 1.7,
+     "doseCutDayBefore": -9,
+     "avoidPlanned": 0,
+     "avoidSameDay": 0,
+     "avoidDayBefore": 0,
+     "moreDustDays": 106,
+     "noGoodDays": 0
+    },
+    "Mexico City": {
+     "days": 364,
+     "doseCut": 21,
+     "doseCutDayBefore": 7.5,
+     "avoidPlanned": 0,
+     "avoidSameDay": 0,
+     "avoidDayBefore": 3,
+     "moreDustDays": 0,
+     "noGoodDays": 0
+    }
+   }
+  },
+  {
+   "name": "Older walker",
+   "total": {
+    "days": 2912,
+    "doseCut": 36.2,
+    "doseCutDayBefore": 18.3,
+    "avoidPlanned": 1126,
+    "avoidSameDay": 772,
+    "avoidDayBefore": 925,
+    "moreDustDays": 386,
+    "noGoodDays": 772
+   },
+   "cities": {
+    "Riyadh": {
+     "days": 364,
+     "doseCut": 40.9,
+     "doseCutDayBefore": 14.6,
+     "avoidPlanned": 358,
+     "avoidSameDay": 346,
+     "avoidDayBefore": 356,
+     "moreDustDays": 2,
+     "noGoodDays": 346
+    },
+    "Jeddah": {
+     "days": 364,
+     "doseCut": 54.7,
+     "doseCutDayBefore": 37.7,
+     "avoidPlanned": 252,
+     "avoidSameDay": 164,
+     "avoidDayBefore": 208,
+     "moreDustDays": 25,
+     "noGoodDays": 164
+    },
+    "Cairo": {
+     "days": 364,
+     "doseCut": 4.3,
+     "doseCutDayBefore": -12.2,
+     "avoidPlanned": 9,
+     "avoidSameDay": 2,
+     "avoidDayBefore": 5,
+     "moreDustDays": 138,
+     "noGoodDays": 2
+    },
+    "Karachi": {
+     "days": 364,
+     "doseCut": 22.7,
+     "doseCutDayBefore": 12.3,
+     "avoidPlanned": 25,
+     "avoidSameDay": 0,
+     "avoidDayBefore": 6,
+     "moreDustDays": 48,
+     "noGoodDays": 0
+    },
+    "Delhi": {
+     "days": 364,
+     "doseCut": 30.2,
+     "doseCutDayBefore": 17.7,
+     "avoidPlanned": 291,
+     "avoidSameDay": 201,
+     "avoidDayBefore": 246,
+     "moreDustDays": 15,
+     "noGoodDays": 201
+    },
+    "Dhaka": {
+     "days": 364,
+     "doseCut": 19.8,
+     "doseCutDayBefore": 8.4,
+     "avoidPlanned": 160,
+     "avoidSameDay": 59,
+     "avoidDayBefore": 101,
+     "moreDustDays": 23,
+     "noGoodDays": 59
+    },
+    "Lagos": {
+     "days": 364,
+     "doseCut": 11.6,
+     "doseCutDayBefore": 1.8,
+     "avoidPlanned": 5,
+     "avoidSameDay": 0,
+     "avoidDayBefore": 0,
+     "moreDustDays": 89,
+     "noGoodDays": 0
+    },
+    "Mexico City": {
+     "days": 364,
+     "doseCut": 13.8,
+     "doseCutDayBefore": -1.6,
+     "avoidPlanned": 26,
+     "avoidSameDay": 0,
+     "avoidDayBefore": 3,
+     "moreDustDays": 46,
+     "noGoodDays": 0
+    }
+   }
+  }
+ ]
+}
