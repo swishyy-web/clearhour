@@ -23,6 +23,7 @@ export function EvidenceDrawer() {
         <BookOpen className="size-5" aria-hidden /> <span>Evidence<span className="hidden sm:inline"> and method</span></span>
       </button>
       <dialog
+        data-lenis-prevent
         ref={dialog} aria-labelledby="evidence-title"
         onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
         className="m-0 ml-auto h-dvh max-h-none w-full max-w-2xl overflow-y-auto bg-white text-ink paper"
@@ -38,7 +39,7 @@ export function EvidenceDrawer() {
             <h3 className="text-lg font-bold">How the answer is worked out</h3>
             <ol className="mt-2 list-decimal space-y-2 pl-5">
               <li>Each hour gets an air rating. PM2.5 uses the EPA’s 2024 breakpoints, PM10 and ozone use Open-Meteo’s US AQI, and the worst one counts.</li>
-              <li>Each hour gets a heat rating from the US National Weather Service heat index. The direct sun option adds its worst case of 15 °F (8 °C) from 07:00 to 18:00.</li>
+              <li>Each hour gets a heat rating from the US National Weather Service heat index. The direct sun option adds its worst case of 15 °F (8 °C) from 07:00 to 18:00.</li>
               <li>The stricter of the two gives Go, Take care or Avoid. Sensitive groups get the stricter AirNow advice. Saudi midday ban hours are always Avoid for outdoor workers.</li>
               <li>The finder tries every start time you allow. It picks the fewest Avoid hours, then the fewest Take care hours, then the lowest dose.</li>
             </ol>

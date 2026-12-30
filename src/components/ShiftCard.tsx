@@ -38,7 +38,7 @@ export function ShiftCard({ input }: { input: CardInput }) {
         </div>
       </div>
       <div>
-        <p lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="select-all whitespace-pre-line max-w-xl rounded-3xl rounded-br-md bg-white p-6 text-lg text-deep sm:p-8 sm:text-xl leading-relaxed">
+        <p lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="rise select-all whitespace-pre-line max-w-xl rounded-3xl rounded-br-md bg-white p-6 text-lg text-deep sm:p-8 sm:text-xl leading-relaxed">
           {text}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">

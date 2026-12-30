@@ -13,6 +13,8 @@ export interface SceneState {
   pos: Triple; look: Triple; fov: number;
   /** 0 on the dunes, 1 inside the airway. */
   inside: number;
+  /** Darkening behind the text, 0 to 1: on the left, or at the top of tall screens. */
+  shade: number; tall: boolean;
   /** Progress down the airway, 0 to 1. */
   depth: number;
 }
@@ -82,7 +84,7 @@ export function makeWorld(canvas: HTMLCanvasElement, phone: boolean) {
     uT: u(0), uDust: u(0.4), uNight: u(0), uFill: u(0.5), uBreath: u(0), uDirt: u(0.5), uRes: u(new THREE.Vector2(1, 1)),
     uZen: u(new THREE.Color()), uMid: u(new THREE.Color()), uHor: u(new THREE.Color()), uSunC: u(new THREE.Color()), uDustC: u(new THREE.Color()), uAmb: u(new THREE.Color()),
     uSun: u(new V3(0, 1, 0)), uVol: u(noiseVolume()),
-    uEye: u(new V3()), uF: u(new V3()), uX: u(new V3()), uY: u(new V3()), uDepth: u(0), uZero: u(0),
+    uEye: u(new V3()), uF: u(new V3()), uX: u(new V3()), uY: u(new V3()), uDepth: u(0), uShade: u(new THREE.Vector2()), uZero: u(0),
     tHeight: u<THREE.Texture | null>(null), tShade: u<THREE.Texture | null>(null), tSky: u<THREE.Texture | null>(null), tEnv: u<THREE.Texture | null>(null),
     tScene: u<THREE.Texture | null>(null), tBack: u<THREE.Texture | null>(null), tIn: u<THREE.Texture | null>(null), tBloom: u<THREE.Texture | null>(null), uPx: u(new THREE.Vector2()), uMix: u(0),
   };
@@ -97,7 +99,7 @@ export function makeWorld(canvas: HTMLCanvasElement, phone: boolean) {
   const screen = (body: string, extra = {}) => keep(new THREE.ShaderMaterial({
     uniforms: U, depthTest: false, depthWrite: false, ...extra,
     vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }",
-    fragmentShader: `${COMMON} varying vec2 v; uniform vec3 uEye, uF, uX, uY; uniform sampler2D tHeight, tShade, tSky, tEnv, tScene, tIn, tBloom; uniform vec2 uPx; uniform float uMix, uDepth;
+    fragmentShader: `${COMMON} varying vec2 v; uniform vec3 uEye, uF, uX, uY; uniform sampler2D tHeight, tShade, tSky, tEnv, tScene, tIn, tBloom; uniform vec2 uPx, uShade; uniform float uMix, uDepth;
       vec3 look(){ vec2 n = v*2.-1.; return normalize(uF + uX*n.x + uY*n.y); }\n${body}`,
   }));
   const run = (m: THREE.Material, to: THREE.WebGLRenderTarget | null) => { quad.material = m; R.setRenderTarget(to); R.render(flat, flatCam); };
@@ -353,7 +355,9 @@ export function makeWorld(canvas: HTMLCanvasElement, phone: boolean) {
   const up = screen("void main(){ vec3 c = vec3(0.); for(int i=0;i<8;i++){ float a = float(i)*.7854; c += texture2D(tIn, v+vec2(cos(a),sin(a))*uPx*1.6).rgb; } gl_FragColor = vec4(c*.125*uMix, 1.); }", { transparent: true, blending: THREE.AdditiveBlending });
   const grade = screen(/* glsl */ `
     vec3 film(vec3 x){ x *= .82; const mat3 a = mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777), b = mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x = a*x; x = (x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081); return clamp(b*x,0.,1.); }
-    void main(){ vec2 q = v-.5; vec3 c = texture2D(tIn, v).rgb + texture2D(tBloom, v).rgb*.16; c *= 1.-dot(q,q)*.42; c = film(c*1.12); c = mix(vec3(dot(c,vec3(.2126,.7152,.0722))), c, 1.09);
+    void main(){ vec2 q = v-.5; vec3 c = texture2D(tIn, v).rgb + texture2D(tBloom, v).rgb*.16; c *= 1.-dot(q,q)*.42;
+      // Multiplying keeps the colours rich behind the text, where a dark overlay would grey them.
+      float veil = mix(1.-smoothstep(.12,.66,v.x), smoothstep(.34,.72,v.y), uShade.y); c *= mix(vec3(1.), vec3(.30,.27,.27), veil*uShade.x); c = film(c*1.12); c = mix(vec3(dot(c,vec3(.2126,.7152,.0722))), c, 1.09);
       c = pow(c, vec3(1./2.2)); c += (h21(gl_FragCoord.xy+fract(uT)*97.)-.5)*.022; gl_FragColor = vec4(c,1.); }`);
   const copy = screen("void main(){ gl_FragColor = texture2D(tIn, v); }");
   const blend = screen("uniform sampler2D tBack; void main(){ gl_FragColor = vec4(mix(texture2D(tIn,v).rgb, texture2D(tBloom,v).rgb, uMix), 1.); }");
@@ -406,6 +410,7 @@ export function makeWorld(canvas: HTMLCanvasElement, phone: boolean) {
     U.uDirt.value = clamp(s.fill * 1.25);
     U.uBreath.value = Math.sin(U.uT.value * 1.25);
     U.uDepth.value = s.depth;
+    U.uShade.value.set(s.shade, s.tall ? 1 : 0);
     light(s.hour, s.half);
     eye.set(...s.pos);
     eye.y = Math.max(eye.y, 0.7);

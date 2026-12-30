@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { pad, referenceDose, type PlannedHour, type WindowResult } from "@/lib/planner";
 import { fToC, type Profile } from "@/lib/science";
+import { startGlide, stepGlide } from "@/lib/glide";
 import { STORY, insideAt, shotAt } from "@/scene/shots";
 import type { makeWorld } from "@/scene/world";
 
@@ -48,15 +49,15 @@ function Chapter({ w, profile, title, note, set }: {
       <p data-dose className="clock mt-6 text-[clamp(5rem,min(14vw,24svh),13rem)] tabular-nums text-sun">0</p>
       <p className="display mt-6 text-2xl sm:text-3xl">µg of fine particles inhaled</p>
       <p className="mt-3 max-w-md text-lg">
-        {(w.doseUg / referenceDose(profile, w.end - w.start)).toFixed(1)} times the dose in WHO-guideline air. Feels like {Math.round(fToC(w.maxFeelsF))} °C at most. {note}
+        {(w.doseUg / referenceDose(profile, w.end - w.start)).toFixed(1)} times the dose in WHO-guideline air. Feels like {Math.round(fToC(w.maxFeelsF))} °C at most. {note}
       </p>
     </div>
   );
 }
 
 /** One unbroken shot behind the whole page. The hour sets its light, PM2.5 its dust wall and the dose the sand in the lungs. */
-export function Stage({ ride, scrub, paused, onHour, onRelease, children, dock, after }: {
-  ride: Ride | null; scrub: number | null; paused: boolean;
+export function Stage({ ride, scrub, motion, onHour, onRelease, children, dock, after }: {
+  ride: Ride | null; scrub: number | null; motion: boolean;
   onHour: (hour: number) => void; onRelease: () => void; children: ReactNode; dock: ReactNode; after: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -64,11 +65,15 @@ export function Stage({ ride, scrub, paused, onHour, onRelease, children, dock, 
   const hero = useRef<HTMLDivElement>(null);
   const plan = useRef<HTMLDivElement>(null);
   const better = useRef<HTMLDivElement>(null);
-  const live = useRef({ ride, scrub, paused, onHour, onRelease, since: 0 });
+  const live = useRef({ ride, scrub, motion, onHour, onRelease, since: 0 });
 
   useEffect(() => {
-    live.current = { ride, scrub, paused, onHour, onRelease, since: live.current.since };
-  }, [ride, scrub, paused, onHour, onRelease]);
+    live.current = { ride, scrub, motion, onHour, onRelease, since: live.current.since };
+  }, [ride, scrub, motion, onHour, onRelease]);
+  useEffect(() => {
+    document.documentElement.dataset.motion = motion ? "on" : "off";
+    if (motion) return startGlide();
+  }, [motion]);
   const start = ride?.planned.start, target = ride?.best?.start;
   useEffect(() => {
     live.current.since = performance.now();
@@ -76,10 +81,18 @@ export function Stage({ ride, scrub, paused, onHour, onRelease, children, dock, 
 
   useEffect(() => {
     const box = root.current!, cv = canvas.current!;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let calm = !live.current.motion;
     const phone = Math.min(innerWidth, innerHeight) <= 600;
     let world: World | null = null, stopped = false, frame = 0, last = 0, quality = 1, slow = 0;
     let hour: number | null = null, fill = 0.4, told = -1, scrubY = 0, wasScrub = false;
+    // The camera trails the scroll a little, drifts with the pointer and settles in when the page opens.
+    let cam: number | null = null, opened = 0, px = 0, py = 0, sx = 0, sy = 0;
+    const point = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      px = e.clientX / innerWidth - 0.5;
+      py = e.clientY / innerHeight - 0.5;
+    };
+    addEventListener("pointermove", point, { passive: true });
     const air = { ...NEUTRAL };
 
     const size = () => world?.size(cv.clientWidth, cv.clientHeight, quality);
@@ -99,7 +112,9 @@ export function Stage({ ride, scrub, paused, onHour, onRelease, children, dock, 
       frame = requestAnimationFrame(tick);
       const raw = (now - last) / 1000, dt = Math.min(0.05, raw);
       last = now;
+      stepGlide(now);
       const L = live.current, vh = innerHeight, p = clamp((scrollY - box.offsetTop) / vh, 0, STORY + 0.9);
+      calm = !L.motion;
       const night = box.querySelector("[data-night]")?.getBoundingClientRect().top;
       const end = night === undefined ? 0 : ramp(0.9, 0.2, night / vh);
 
@@ -108,7 +123,6 @@ export function Stage({ ride, scrub, paused, onHour, onRelease, children, dock, 
       if (r) {
         const a = r.planned, b = r.best ?? a, len = a.end - a.start - 0.02;
         const k1 = ramp(0.95, 1.8, p), k2 = ramp(2.3, 3.0, p);
-        // The page opens on the plan, then time runs to the better hour.
         // The page opens on the plan, then time runs to the better hour and the lungs empty.
         if (p < 0.55) {
           const w = now - L.since > 1500 || calm ? b : a;
@@ -148,10 +162,19 @@ export function Stage({ ride, scrub, paused, onHour, onRelease, children, dock, 
       if (!world) return;
       const s = r ? sample(r.hours, hour) : NEUTRAL, f = calm ? 1 : 1 - Math.exp(-dt * 4);
       air.pm25 += (s.pm25 - air.pm25) * f;
-           fill += (level - fill) * (calm ? 1 : 1 - Math.exp(-dt * 2.4));
+      fill += (level - fill) * (calm ? 1 : 1 - Math.exp(-dt * 2.4));
+      cam = cam === null || calm ? p + end : cam + (p + end - cam) * (1 - Math.exp(-dt * 8));
+      opened += dt;
+      const tall = cv.clientWidth < cv.clientHeight, shot = shotAt(cam, tall), inside = insideAt(cam);
+      const settle = calm ? 0 : (1 - clamp(opened / 3.2)) ** 3 * (1 - clamp(cam * 3)), drift = 1 - Math.exp(-dt * 3);
+      sx += (px - sx) * drift;
+      sy += (py - sy) * drift;
+      const sway = 1 - 0.93 * ramp(0.4, 0.86, cam) * (1 - ramp(2.1, 2.4, cam));
+      shot.pos = [shot.pos[0] + sx * 1.3 * sway - settle * 5, shot.pos[1] - sy * 0.6 * sway + settle * 5, shot.pos[2] + settle * 13];
       world.draw({
-        hour, half: r?.half ?? 6, pm25: air.pm25, fill, ...shotAt(p + end, cv.clientWidth < cv.clientHeight), inside: insideAt(p), depth: ramp(0.85, 2.1, p),
-      }, L.paused || calm ? 0 : dt);
+        hour, half: r?.half ?? 6, pm25: air.pm25, fill, ...shot, inside, depth: ramp(0.85, 2.1, cam),
+        shade: 1 - ramp(STORY + 0.1, STORY + 0.7, p), tall,
+      }, calm ? 0 : dt);
       // Trade sharpness for a steady frame rate on slower graphics.
       if (raw > 1 / 36 && raw < 0.25) slow++;
       else slow = Math.max(0, slow - 0.5);
@@ -177,6 +200,7 @@ export function Stage({ ride, scrub, paused, onHour, onRelease, children, dock, 
       stopped = true;
       cancelAnimationFrame(frame);
       watch.disconnect();
+      removeEventListener("pointermove", point);
       world?.dispose();
     };
   }, []);
@@ -186,7 +210,7 @@ export function Stage({ ride, scrub, paused, onHour, onRelease, children, dock, 
   return (
     <div ref={root} className="relative text-white">
       <div className="sky sticky top-0 h-lvh overflow-hidden">
-        <canvas ref={canvas} className="size-full opacity-0 transition-opacity duration-700" aria-hidden />
+        <canvas ref={canvas} className="size-full opacity-0 transition-opacity duration-[1400ms]" aria-hidden />
       </div>
       <div className="relative" style={{ marginTop: "-100lvh", height: `calc(${STORY * 100}svh + max(100svh, var(--stage-min)))` }}>
         <div className="stage sticky flex flex-col overflow-hidden">

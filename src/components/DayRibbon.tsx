@@ -65,7 +65,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
                 onFocus={() => setFocusHour(hour)}
                 onBlur={() => setFocusHour(null)}
                 onClick={() => onPickStart(hour)}
-                aria-label={`${pad(hour)}: PM2.5 ${Math.round(h.pm25)}, feels like ${Math.round(fToC(h.feelsF))} °C, ${VERDICT[h.verdict].label}${past ? ", already passed" : ""}. Start my plan here.`}
+                aria-label={`${pad(hour)}: PM2.5 ${Math.round(h.pm25)}, feels like ${Math.round(fToC(h.feelsF))} °C, ${VERDICT[h.verdict].label}${past ? ", already passed" : ""}. Start my plan here.`}
                 className={`group flex h-full cursor-pointer items-end px-px sm:px-0.5 ${shown.hour === hour ? "bg-ink/10" : ""}`}
               >
                 <span
@@ -90,7 +90,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
           })}
         </div>
 
-        <h3 className="mt-4 font-semibold">Feels like, °C</h3>
+        <h3 className="mt-4 font-semibold">Feels like, °C</h3>
         <div className="mt-1 grid gap-px" style={columns} aria-hidden>
           {Array.from({ length: 24 }, (_, hour) => {
             const h = byHour.get(hour);
@@ -111,7 +111,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
           <VerdictBadge verdict={shown.verdict} />
           <span className="tabular-nums">PM2.5 {Math.round(shown.pm25)} µg/m³</span>
           {shown.pm10 !== null && <span className="tabular-nums">PM10 {Math.round(shown.pm10)} µg/m³</span>}
-          <span className="tabular-nums">Feels like {Math.round(fToC(shown.feelsF))} °C</span>
+          <span className="tabular-nums">Feels like {Math.round(fToC(shown.feelsF))} °C</span>
         </p>
         <p className="mt-1 text-sm text-soft">
           {shown.airLabel} air, US AQI {shown.aqi > 300 ? "over 300" : shown.aqi} from {shown.driver}. Heat: {shown.heatLabel.toLowerCase()}.
@@ -121,7 +121,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
 
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer py-2 font-semibold text-brand">Show the hours as a table</summary>
-        <div className="max-h-80 overflow-auto">
+        <div data-lenis-prevent className="max-h-80 overflow-auto">
           <table className="w-full text-left tabular-nums">
             <thead className="sticky top-0 bg-page">
               <tr>{["Hour", "PM2.5", "AQI", "Feels like", "Verdict"].map((t) => <th key={t} className="py-1.5 pr-3">{t}</th>)}</tr>
@@ -132,7 +132,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
                   <td className="py-1.5 pr-3">{pad(h.hour)}</td>
                   <td className="pr-3">{h.pm25.toFixed(1)}</td>
                   <td className="pr-3">{h.aqi > 300 ? "over 300" : h.aqi}</td>
-                  <td className="pr-3">{Math.round(fToC(h.feelsF))} °C</td>
+                  <td className="pr-3">{Math.round(fToC(h.feelsF))} °C</td>
                   <td>{VERDICT[h.verdict].label}</td>
                 </tr>
               ))}

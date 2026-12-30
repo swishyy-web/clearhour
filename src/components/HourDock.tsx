@@ -9,9 +9,9 @@ const BAR = { go: "bg-go", care: "bg-sun", avoid: "bg-avoid bar-avoid" } as cons
 const TEXT = { go: "text-go", care: "text-sun", avoid: "text-avoid" } as const;
 
 /** The day as 24 bars. Drag along it and the scene follows. */
-export function HourDock({ hours, planned, best, hour, paused, onPause, onScrub, onStart }: {
-  hours: PlannedHour[]; planned: WindowResult; best: WindowResult | null; hour: number; paused: boolean;
-  onPause: () => void; onScrub: (hour: number) => void; onStart: (hour: number) => void;
+export function HourDock({ hours, planned, best, hour, motion, onMotion, onScrub, onStart }: {
+  hours: PlannedHour[]; planned: WindowResult; best: WindowResult | null; hour: number; motion: boolean;
+  onMotion: () => void; onScrub: (hour: number) => void; onStart: (hour: number) => void;
 }) {
   const shown = hours.find((h) => h.hour === hour) ?? hours[0];
   const { Icon, label } = VERDICT[shown.verdict];
@@ -29,12 +29,12 @@ export function HourDock({ hours, planned, best, hour, paused, onPause, onScrub,
                 Start my plan at {pad(shown.hour)}
               </button>
             )}
-            <button type="button" onClick={onPause} aria-label={paused ? "Play the animation" : "Pause the animation"} className="grid size-10 cursor-pointer place-items-center rounded-full border border-white/40 hover:bg-white/10">
-              {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+            <button type="button" onClick={onMotion} aria-label={motion ? "Pause the animation" : "Play the animation"} className={`flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-full ${motion ? "border border-white/40 hover:bg-white/10" : "bg-sun px-4 font-bold text-deep hover:bg-white"}`}>
+              {motion ? <Pause className="size-4" aria-hidden /> : <><Play className="size-4" aria-hidden /> Play</>}
             </button>
           </div>
           <p className="tabular-nums"><strong>{Math.round(shown.pm25)}</strong> µg/m³ PM2.5</p>
-          <p className="tabular-nums">Feels like <strong>{Math.round(fToC(shown.feelsF))} °C</strong></p>
+          <p className="tabular-nums">Feels like <strong>{Math.round(fToC(shown.feelsF))} °C</strong></p>
           <p className="flex gap-x-4 text-sm text-white/85 max-sm:text-xs">
             <span><i className="mr-1.5 inline-block h-1 w-5 bg-white align-middle" />Your plan</span>
             <span><i className="mr-1.5 inline-block h-1 w-5 bg-go align-middle" />{best?.avoidHours ? "Least bad time" : "Best time"}</span>
@@ -58,7 +58,7 @@ export function HourDock({ hours, planned, best, hour, paused, onPause, onScrub,
           </div>
           <input
             type="range" min={0} max={23} step={1} value={shown.hour} onChange={(e) => onScrub(Number(e.target.value))}
-            aria-label="Hour of the day" aria-valuetext={`${pad(shown.hour)}, ${label}, PM2.5 ${Math.round(shown.pm25)}, feels like ${Math.round(fToC(shown.feelsF))} °C`}
+            aria-label="Hour of the day" aria-valuetext={`${pad(shown.hour)}, ${label}, PM2.5 ${Math.round(shown.pm25)}, feels like ${Math.round(fToC(shown.feelsF))} °C`}
             className="absolute inset-0 size-full cursor-ew-resize opacity-0"
           />
         </div>

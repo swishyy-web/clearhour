@@ -15,13 +15,13 @@ function Toggle({ checked, onChange, title, note, disabled, children }: {
   return (
     <div className={`border-t border-line py-3 first:border-t-0 ${disabled ? "text-soft" : ""}`}>
       <label className={`flex items-start gap-3 ${disabled ? "" : "cursor-pointer"}`}>
-        <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={checked && !disabled} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+        <input type="checkbox" role="switch" className="switch mt-0.5" checked={checked && !disabled} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
         <span>
           <span className="block font-semibold">{title}</span>
           <span className="block text-sm text-soft">{note}</span>
         </span>
       </label>
-      {checked && !disabled && children && <div className="mt-2 pl-8">{children}</div>}
+      {checked && !disabled && children && <div className="mt-2 pl-14">{children}</div>}
     </div>
   );
 }
@@ -83,7 +83,7 @@ export function Simulator({ planned, best, profile, actions, onActions }: {
   return (
     <section className="py-16 max-lg:pt-[58svh] sm:py-24 lg:min-h-svh" aria-labelledby="sim-title">
       <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16 max-sm:px-2">
-        <div className="glass rounded-3xl p-5 sm:p-6 lg:order-2">
+        <div className="glass rise rounded-3xl p-5 sm:p-6 lg:order-2">
           <h2 id="sim-title" className="display text-3xl sm:text-4xl">Clear the lungs</h2>
           <p className="mb-3 mt-3" aria-live="polite">
             <strong className="text-2xl text-sun">{cut > 0 ? `${cut}% less` : cut < 0 ? `${-cut}% more` : "No change yet"}</strong><br />
@@ -106,7 +106,7 @@ export function Simulator({ planned, best, profile, actions, onActions }: {
           >
             <Slider label="Share of the time" value={actions.indoorShare} min={0.05} max={1} onChange={(indoorShare) => set({ indoorShare })} />
             <label className="mt-1 flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-              <input type="checkbox" className="size-5" checked={actions.airCleaner} onChange={(e) => set({ airCleaner: e.target.checked })} />
+              <input type="checkbox" role="switch" className="switch" checked={actions.airCleaner} onChange={(e) => set({ airCleaner: e.target.checked })} />
               Run a portable air cleaner there
             </label>
             {actions.airCleaner && (
@@ -144,7 +144,7 @@ export function Simulator({ planned, best, profile, actions, onActions }: {
           </p>
         </div>
         {single && (
-          <p className="glass max-w-md self-end rounded-3xl p-5 text-lg lg:mb-4">
+          <p className="glass rise max-w-md self-end rounded-3xl p-5 text-lg lg:mb-4">
             <strong>If you can only do one thing:</strong>{" "}
             {SINGLE_TEXT[single.key]} cuts the dose by {percentCut(planned.doseUg, single.dose)}%, the most of the four actions when each is tried alone (half the time indoors, a mask blocking 50%).
           </p>

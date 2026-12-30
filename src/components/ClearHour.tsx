@@ -19,6 +19,8 @@ import {
   sensorFactor, simulate, type Actions, type Plan, type WindowResult,
 } from "@/lib/planner";
 import { fToC, type Profile } from "@/lib/science";
+import { glideTo } from "@/lib/glide";
+import { setMotion, useMotion } from "@/lib/motion";
 
 type Result = { key: string; data?: Conditions; error?: string };
 type DayChoice = "today" | "tomorrow" | "replay";
@@ -33,7 +35,7 @@ const EXAMPLES: { label: string; note: string; place: Place; date: string }[] = 
   { label: "15 Oct 2026", note: "a clean window", place: CAIRO, date: "2026-10-15" },
   { label: "20 Jun 2026", note: "heat or dirty air?", place: CAIRO, date: "2026-06-20" },
 ];
-const celsius = (f: number) => `${Math.round(fToC(f))} °C`;
+const celsius = (f: number) => `${Math.round(fToC(f))} °C`;
 
 const count = (n: number) => `${n} hour${n === 1 ? "" : "s"}`;
 
@@ -104,7 +106,7 @@ export function ClearHour() {
   const [sensor, setSensor] = useState("");
   const [hour, setHour] = useState(12);
   const [scrub, setScrub] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
+  const motion = useMotion();
   const settings = useRef<HTMLDialogElement>(null);
   const release = useCallback(() => setScrub(null), []);
 
@@ -199,11 +201,11 @@ export function ClearHour() {
   return (
     <>
       <Stage
-        ride={ride} scrub={scrub} paused={paused} onHour={setHour} onRelease={release}
+        ride={ride} scrub={scrub} motion={motion} onHour={setHour} onRelease={release}
         dock={ride && (
           <HourDock
-            hours={ride.hours} planned={ride.planned} best={ride.best} hour={scrub ?? hour} paused={paused}
-            onPause={() => setPaused(!paused)} onScrub={setScrub} onStart={moveStart}
+            hours={ride.hours} planned={ride.planned} best={ride.best} hour={scrub ?? hour} motion={motion}
+            onMotion={() => setMotion(!motion)} onScrub={setScrub} onStart={moveStart}
           />
         )}
         after={<>
@@ -212,7 +214,7 @@ export function ClearHour() {
           <Simulator planned={ride.planned} best={ride.best} profile={profile} actions={actions} onActions={setActions} />
 
           <section className="wrap py-10 max-sm:px-2" aria-labelledby="day-title">
-            <div className="glass rounded-[2rem] p-4 sm:p-10">
+            <div className="glass rise rounded-[2rem] p-4 sm:p-10">
               <h2 id="day-title" className="display max-w-5xl text-[clamp(2.2rem,5vw,4.6rem)]">One day, 24 different risks</h2>
               <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-14">
                 <DayRibbon hours={ride.hours} planned={ride.planned} best={ride.best} notBefore={view.notBefore} onPickStart={moveStart} />
@@ -300,16 +302,16 @@ export function ClearHour() {
             answer && view.planned ? (
               <>
                 {answer.swap && view.best ? (
-                  <h1 aria-live="polite" aria-label={answer.title}>
+                  <h1 key={answer.title} className="arrive" aria-live="polite" aria-label={answer.title}>
                     <span className="display block text-[clamp(1.6rem,3.2vw,3rem)]">Go at</span>
                     <span className="clock mt-3 block text-[clamp(5.2rem,min(16vw,19svh),14rem)] text-sun sm:mt-4">{pad(view.best.start)}</span>
                     <span className="mt-4 flex items-end gap-3 sm:mt-6"><span className="display text-[clamp(1.6rem,3.2vw,3rem)]">not</span> <span className="clock text-[clamp(1.8rem,3.8vw,3.5rem)]" style={{ fontVariationSettings: '"YEAR" 2022' }}>{pad(view.planned.start)}</span></span>
                   </h1>
-                ) : <h1 className="display max-w-3xl text-[clamp(2.3rem,min(6vw,8svh),5.6rem)]" aria-live="polite">{answer.title}</h1>}
-                <p className="mt-4 max-w-xl text-base sm:text-lg">{answer.detail}</p>
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-6">
+                ) : <h1 key={answer.title} className="arrive display max-w-3xl text-[clamp(2.3rem,min(6vw,8svh),5.6rem)]" aria-live="polite">{answer.title}</h1>}
+                <p key={answer.detail} className="arrive mt-4 max-w-xl text-base [animation-delay:120ms] sm:text-lg">{answer.detail}</p>
+                <div className="arrive mt-4 flex flex-wrap items-center gap-x-5 [animation-delay:240ms] gap-y-3 sm:mt-6">
                 <button
-                  type="button" onClick={() => { release(); scrollTo({ top: innerHeight * 1.25, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}
+                  type="button" onClick={() => { release(); glideTo(innerHeight * 1.82, 7); }}
                   className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sun px-5 font-bold text-deep hover:bg-white"
                 >
                   See it from the inside <ArrowDown className="size-5" aria-hidden />
@@ -328,6 +330,7 @@ export function ClearHour() {
       </Stage>
 
       <dialog
+        data-lenis-prevent
         ref={settings} aria-labelledby="settings-title" onClick={(e) => { if (e.target === settings.current) settings.current?.close(); }}
         className="m-0 ml-auto h-dvh max-h-none w-full max-w-md overflow-y-auto bg-white text-ink paper"
       >
