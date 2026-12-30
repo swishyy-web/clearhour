@@ -80,7 +80,7 @@ export function ProfileForm({ profile, plan, onProfile, onPlan }: {
         })}
       </div>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-[7rem_1fr]">
+      <div className="mt-5 grid gap-4 sm:grid-cols-[7rem_1fr] lg:grid-cols-1">
         <label className="block text-sm font-semibold">
           <span className="mb-1 block">Age</span>
           <select className="field font-normal" value={profile.age} onChange={(e) => onProfile({ ...profile, age: e.target.value as AgeGroup })}>

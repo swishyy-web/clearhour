@@ -20,7 +20,7 @@ export function EvidenceDrawer() {
         type="button" onClick={() => dialog.current?.showModal()}
         className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/40 px-3 font-semibold text-white hover:bg-white/10 sm:px-4"
       >
-        <BookOpen className="size-5" aria-hidden /> Evidence<span className="hidden sm:inline"> and method</span>
+        <BookOpen className="size-5" aria-hidden /> <span>Evidence<span className="hidden sm:inline"> and method</span></span>
       </button>
       <dialog
         ref={dialog} aria-labelledby="evidence-title"

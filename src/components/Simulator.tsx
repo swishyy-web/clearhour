@@ -156,7 +156,7 @@ export function Simulator({ planned, best, profile, actions, onActions }: {
           {single && (
             <p className="mt-5 rounded-lg bg-page p-4">
               <strong>If you can only do one thing:</strong>{" "}
-              {SINGLE_TEXT[single.key]} cuts the dose by {percentCut(planned.doseUg, single.dose)}%, the most of the four actions tested alone.
+              {SINGLE_TEXT[single.key]} cuts the dose by {percentCut(planned.doseUg, single.dose)}%, the most of the four actions when each is tried alone (half the time indoors, a mask blocking 50%).
             </p>
           )}
         </div>

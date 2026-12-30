@@ -8,13 +8,14 @@ import { WHO_PM25_24H, fToC } from "@/lib/science";
 const LIMITS = { air: "air pollution", heat: "heat", law: "the Saudi midday work ban" } as const;
 
 function Bracket({ window, label, tone, row }: { window: WindowResult; label: string; tone: string; row: number }) {
-  const alignRight = window.start > 15;
+  // The label sits beside the bar, on the roomier side, so one-hour windows stay readable.
+  const labelLeft = window.start > 24 - window.end;
   return (
     <div
-      className={`relative flex h-6 items-center rounded-md ${tone} ${alignRight ? "justify-end" : ""}`}
+      className={`relative h-5 rounded-md ${tone}`}
       style={{ gridColumn: `${window.start + 1} / ${window.end + 1}`, gridRow: row }}
     >
-      <span className="whitespace-nowrap px-1.5 text-xs font-bold">{label}</span>
+      <span className={`absolute inset-y-0 flex items-center whitespace-nowrap text-xs font-bold ${labelLeft ? "right-full pr-1.5" : "left-full pl-1.5"}`}>{label}</span>
     </div>
   );
 }
@@ -44,8 +45,8 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
 
       <div className="mt-4" onMouseLeave={() => setFocusHour(null)}>
         <div className="grid gap-y-1" style={columns}>
-          <Bracket window={planned} label="Your plan" tone="bg-white text-ink ring-2 ring-inset ring-ink" row={1} />
-          {best && <Bracket window={best} label={best.avoidHours ? "Least bad" : "Best time"} tone="bg-deep text-white" row={2} />}
+          <Bracket window={planned} label="Your plan" tone="bg-white ring-2 ring-inset ring-ink" row={1} />
+          {best && <Bracket window={best} label={best.avoidHours ? "Least bad" : "Best time"} tone="bg-deep" row={2} />}
         </div>
 
         <div className="relative mt-2 grid h-44 items-end border-b border-soft" style={columns}>

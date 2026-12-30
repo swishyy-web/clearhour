@@ -23,6 +23,10 @@ export function hourRanges(hours: number[]): string {
   return ranges.map(([a, b]) => `${pad(a)}–${pad(b)}`).join(", ");
 }
 
+const longDate = (date: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${date}T00:00Z`));
+
 /** Plain text that fits in one phone message. */
 export function buildCard(input: CardInput, language: CardLanguage): string {
   const { city, date, planned, best, hours, earliest, latest } = input;
@@ -40,7 +44,7 @@ export function buildCard(input: CardInput, language: CardLanguage): string {
   const lines =
     language === "en"
       ? [
-          `Outdoor plan: ${city}, ${date}`,
+          `Outdoor plan: ${city}, ${longDate(date, "en-GB")}`,
           `${best.avoidHours > 0 ? "Least bad time" : "Best time"}: ${range(best)}`,
           moved && `Instead of: ${range(planned)}`,
           moved && cut > 0 && `Fine dust breathed in: ${cut}% less`,
@@ -52,7 +56,7 @@ export function buildCard(input: CardInput, language: CardLanguage): string {
           "Stop and get help if you feel dizzy or short of breath.",
         ]
       : [
-          `خطة العمل في الخارج: ${city}، ${date}`,
+          `خطة العمل في الخارج: ${city}، ${longDate(date, "ar-u-ca-gregory-nu-latn")}`,
           `${best.avoidHours > 0 ? "الوقت الأقل ضررًا" : "أفضل وقت"}: ${range(best)}`,
           moved && `بدلًا من: ${range(planned)}`,
           moved && cut > 0 && `الغبار الدقيق المستنشق: أقل بنسبة ${cut}%`,
