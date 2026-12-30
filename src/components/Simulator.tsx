@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { DoseDots } from "./DoseDots";
 import {
   DEFAULT_ACTIONS, pad, percentCut, referenceDose, simulate,
   type Actions, type Step, type WindowResult,
@@ -82,42 +81,14 @@ export function Simulator({ planned, best, profile, actions, onActions }: {
   const child = profile.age === "3-5" || profile.age === "6-10";
 
   return (
-    <section className="on-blue py-16 sm:py-28" aria-labelledby="sim-title">
-      <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-20">
-        <div className="lg:order-1">
-          <h2 id="sim-title" className="display text-[clamp(2.4rem,6vw,5.5rem)]" aria-live="polite">
-            {cut > 0 ? `${cut}% less PM2.5 breathed in` : cut < 0 ? `${-cut}% more PM2.5 breathed in` : "What would actually help?"}
-          </h2>
-          <p className="mt-4 text-lg">
+    <section className="py-16 max-lg:pt-[58svh] sm:py-24 lg:min-h-svh" aria-labelledby="sim-title">
+      <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16 max-sm:px-2">
+        <div className="glass rounded-3xl p-5 sm:p-6 lg:order-2">
+          <h2 id="sim-title" className="display text-3xl sm:text-4xl">Clear the lungs</h2>
+          <p className="mb-3 mt-3" aria-live="polite">
+            <strong className="text-2xl text-sun">{cut > 0 ? `${cut}% less` : cut < 0 ? `${-cut}% more` : "No change yet"}</strong><br />
             {Math.round(planned.doseUg)} µg of PM2.5 breathed in with your plan, {Math.round(final.dose)} µg with the actions switched on.
           </p>
-          <div className="mt-8"><DoseDots before={planned.doseUg} after={final.dose} /></div>
-          <ol className="mt-10 space-y-3">
-            {steps.map((s, i) => (
-              <li key={s.key}>
-                <div className="flex justify-between gap-3">
-                  <span className="font-semibold">{i > 0 && "+ "}{s.label}</span>
-                  <span className="tabular-nums">{Math.round(s.dose)} µg</span>
-                </div>
-                <div className="relative mt-1 h-4">
-                  <div className={`h-full rounded-r ${i === 0 ? "bg-white" : "bg-sun"} transition-[width] duration-500`} style={{ width: `${Math.max(0.5, (s.dose / scale) * 100)}%` }} />
-                  <div className="absolute -inset-y-1.5 border-l-2 border-dashed border-ink" style={{ left: `min(${(who / scale) * 100}%, calc(100% - 2px))` }} />
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-4 max-w-2xl text-sm text-soft">
-            Dashed line: {who < 10 ? who.toFixed(1) : Math.round(who)} µg, the dose from the same task in air at the WHO daily guideline of {WHO_PM25_24H} µg/m³. It is a comparison, not a safe limit.
-          </p>
-          {single && (
-            <p className="mt-8 max-w-2xl text-lg">
-              <strong>If you can only do one thing:</strong>{" "}
-              {SINGLE_TEXT[single.key]} cuts the dose by {percentCut(planned.doseUg, single.dose)}%, the most of the four actions when each is tried alone (half the time indoors, a mask blocking 50%).
-            </p>
-          )}
-        </div>
-        <div className="lg:order-2 lg:self-start lg:sticky lg:top-8">
-          <h3 className="mb-2 text-xl font-extrabold">Switch actions on and off</h3>
           <Toggle
             checked={actions.shift} disabled={!canShift} onChange={(shift) => set({ shift })}
             title={best && canShift ? `Move the time to ${pad(best.start)}` : "Move the time"}
@@ -154,7 +125,30 @@ export function Simulator({ planned, best, profile, actions, onActions }: {
               {planned.maxFeelsF >= 80 && " In this heat a mask adds strain, so take more breaks."}
             </p>
           </Toggle>
+          <ol className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">
+            {steps.map((s, i) => (
+              <li key={s.key}>
+                <div className="flex justify-between gap-3">
+                  <span className="font-semibold">{i > 0 && "+ "}{s.label}</span>
+                  <span className="tabular-nums">{Math.round(s.dose)} µg</span>
+                </div>
+                <div className="relative mt-1 h-2.5">
+                  <div className={`h-full rounded-r ${i === 0 ? "bg-white" : "bg-sun"} transition-[width] duration-500`} style={{ width: `${Math.max(0.5, (s.dose / scale) * 100)}%` }} />
+                  <div className="absolute -inset-y-1 border-l-2 border-dashed border-go" style={{ left: `min(${(who / scale) * 100}%, calc(100% - 2px))` }} />
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-sm text-soft">
+            Dashed line: {who < 10 ? who.toFixed(1) : Math.round(who)} µg, the dose from the same task in air at the WHO daily guideline of {WHO_PM25_24H} µg/m³. It is a comparison, not a safe limit.
+          </p>
         </div>
+        {single && (
+          <p className="glass max-w-md self-end rounded-3xl p-5 text-lg lg:mb-4">
+            <strong>If you can only do one thing:</strong>{" "}
+            {SINGLE_TEXT[single.key]} cuts the dose by {percentCut(planned.doseUg, single.dose)}%, the most of the four actions when each is tried alone (half the time indoors, a mask blocking 50%).
+          </p>
+        )}
       </div>
     </section>
   );

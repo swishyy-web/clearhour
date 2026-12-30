@@ -45,8 +45,8 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
 
       <div className="mt-4" onMouseLeave={() => setFocusHour(null)}>
         <div className="grid gap-y-1" style={columns}>
-          <Bracket window={planned} label="Your plan" tone="bg-white ring-2 ring-inset ring-ink" row={1} />
-          {best && <Bracket window={best} label={best.avoidHours ? "Least bad" : "Best time"} tone="bg-brand" row={2} />}
+          <Bracket window={planned} label="Your plan" tone="bg-white" row={1} />
+          {best && <Bracket window={best} label={best.avoidHours ? "Least bad" : "Best time"} tone="bg-go" row={2} />}
         </div>
 
         <div className="relative mt-2 grid h-44 items-end border-b border-soft" style={columns}>
@@ -95,7 +95,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
           {Array.from({ length: 24 }, (_, hour) => {
             const h = byHour.get(hour);
             if (!h) return <div key={hour} />;
-            const tint = h.feelsF >= 103 ? "bg-avoid text-white" : h.feelsF >= 80 ? "bg-care-tint" : "bg-go-tint";
+            const tint = h.feelsF >= 103 ? "bg-avoid text-deep" : h.feelsF >= 80 ? "bg-care-tint" : "bg-go-tint";
             return (
               <div key={hour} className={`flex h-7 items-center justify-center text-xs font-semibold tabular-nums ${tint} ${hour < notBefore ? "opacity-45" : ""}`}>
                 <span className="hidden sm:inline">{Math.round(fToC(h.feelsF))}</span>
@@ -105,7 +105,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
         </div>
       </div>
 
-      <div className="mt-4 min-h-20 rounded-lg bg-white p-4" aria-live="polite">
+      <div className="mt-4 min-h-20 rounded-2xl bg-white/10 p-4" aria-live="polite">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <strong className="tabular-nums">{pad(shown.hour)}</strong>
           <VerdictBadge verdict={shown.verdict} />

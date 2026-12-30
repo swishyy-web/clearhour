@@ -4,28 +4,34 @@
   --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
-/* Not inline: the blue section below swaps these values for its own. */
+/* Not inline: dialogs swap these values for a light set. */
 @theme {
-  --color-page: #eef2fa;
-  --color-ink: #0b1530;
-  --color-soft: #46526e;
-  --color-line: #ccd5e6;
-  --color-deep: #0b1530;
-  --color-night: #0a1226;
-  --color-brand: #1f4fd8;
-  --color-sun: #ffc640;
+  --color-page: #1c100a;
+  --color-ink: #fff5e8;
+  --color-soft: #e2cdb8;
+  --color-line: rgb(255 240 220 / 0.22);
+  --color-deep: #1c0f08;
+  --color-brand: #ffc34d;
+  --color-sun: #ffc34d;
+  --color-go: #6fe3b4;
+  --color-care: #ffc34d;
+  --color-avoid: #ff8468;
+  --color-go-tint: rgb(111 227 180 / 0.2);
+  --color-care-tint: rgb(255 195 77 / 0.24);
+  --color-avoid-tint: rgb(255 132 104 / 0.26);
+}
+.paper {
+  --color-page: #f4f2ef;
+  --color-ink: #24140b;
+  --color-soft: #6b5546;
+  --color-line: #ddd3ca;
+  --color-brand: #9a3f12;
   --color-go: #137a56;
-  --color-care: #dd9a10;
   --color-avoid: #bd3324;
-  --color-go-lit: #4bdca5;
-  --color-avoid-lit: #ff7a66;
-  --color-go-tint: #dcf3e9;
-  --color-care-tint: #fdefcb;
-  --color-avoid-tint: #fbe1dc;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
@@ -45,7 +51,7 @@ input[type="checkbox"] {
 
 /* Avoid hours carry stripes as well as colour, for colour-blind readers. */
 .bar-avoid {
-  background-image: repeating-linear-gradient(135deg, rgb(10 18 38 / 0.35) 0 2px, transparent 2px 6px);
+  background-image: repeating-linear-gradient(135deg, rgb(28 16 10 / 0.45) 0 2px, transparent 2px 6px);
 }
 
 @layer components {
@@ -55,6 +61,17 @@ input[type="checkbox"] {
     line-height: 0.95;
     letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+  .clock {
+    font-family: var(--font-crisis), var(--font-archivo), sans-serif;
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .glass {
+    background: rgb(30 16 9 / 0.66);
+    backdrop-filter: blur(18px) saturate(1.3);
+    box-shadow: inset 0 0 0 1px rgb(255 240 220 / 0.14), 0 24px 60px -24px rgb(20 8 0 / 0.7);
   }
   .field {
     @apply h-11 w-full rounded-lg border border-line bg-white px-3 text-base text-ink;
@@ -71,13 +88,13 @@ input[type="checkbox"] {
   }
   .word option,
   .word optgroup {
-    @apply bg-white text-ink;
+    @apply bg-white text-deep;
   }
 }
 
 /* On short screens the stage is taller than the window: it scrolls to its end, then sticks. */
 :root {
-  --stage-min: 44rem;
+  --stage-min: 43rem;
 }
 @media (min-width: 40rem) {
   :root {
@@ -87,50 +104,26 @@ input[type="checkbox"] {
 .stage {
   height: max(100svh, var(--stage-min));
   top: min(0px, 100svh - var(--stage-min));
-  background: linear-gradient(#2b6fc0, #c9d8e2 62%, #8d8371 62%, #4b4d52);
 }
-.stage :focus-visible,
-.scrub:has(:focus-visible) {
-  outline-color: var(--color-sun);
+/* Seen while the 3D scene loads, and kept if it cannot run. */
+.sky {
+  background: linear-gradient(#2f5f9e, #d99a62 58%, #b56f33 58.2%, #5a2f14);
+}
+.shade {
+  background: linear-gradient(90deg, rgb(28 12 4 / 0.62), rgb(28 12 4 / 0.34) 38%, transparent 62%), linear-gradient(rgb(28 12 4 / 0.35), transparent 20%);
+}
+@media (max-aspect-ratio: 1/1) {
+  .shade {
+    background: linear-gradient(rgb(28 12 4 / 0.74), rgb(28 12 4 / 0.5) 46%, transparent 64%);
+  }
 }
 .scrub:has(:focus-visible) {
   outline: 3px solid var(--color-sun);
   outline-offset: 4px;
 }
-.stage-shade {
-  background:
-    linear-gradient(90deg, rgb(8 15 34 / 0.72), rgb(8 15 34 / 0.38) 42%, transparent 66%),
-    linear-gradient(rgb(8 15 34 / 0.34), transparent 22%);
-}
-@media (max-aspect-ratio: 1/1) {
-  .stage-shade {
-    background: linear-gradient(rgb(8 15 34 / 0.8), rgb(8 15 34 / 0.58) 42%, transparent 62%);
-  }
-}
-
-.on-blue {
-  --color-soft: #dbe4ff;
-  --color-line: rgb(255 255 255 / 0.28);
-  background: var(--color-brand);
-  color: white;
-}
-.on-blue input {
-  accent-color: var(--color-sun);
-}
-.on-blue :focus-visible {
-  outline-color: white;
-}
-
-.dot {
-  transition: transform 0.6s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.6s;
-}
-.dot-gone {
-  transform: translateY(5rem) scale(0.4);
-  opacity: 0;
-}
 
 dialog::backdrop {
-  background: rgb(10 18 38 / 0.6);
+  background: rgb(28 16 10 / 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {

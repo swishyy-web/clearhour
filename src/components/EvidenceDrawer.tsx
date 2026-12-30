@@ -25,7 +25,7 @@ export function EvidenceDrawer() {
       <dialog
         ref={dialog} aria-labelledby="evidence-title"
         onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
-        className="m-0 ml-auto h-dvh max-h-none w-full max-w-2xl overflow-y-auto bg-white text-ink"
+        className="m-0 ml-auto h-dvh max-h-none w-full max-w-2xl overflow-y-auto bg-white text-ink paper"
       >
         <div className="sticky top-0 flex items-center justify-between border-b border-line bg-white px-5 py-3">
           <h2 id="evidence-title" className="text-2xl font-extrabold">Evidence and method</h2>

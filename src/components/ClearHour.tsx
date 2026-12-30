@@ -16,7 +16,7 @@ import {
 } from "@/lib/openmeteo";
 import {
   DEFAULT_ACTIONS, bestWindow, dayHours, evaluateWindow, pad, percentCut,
-  sensorFactor, type Actions, type Plan, type WindowResult,
+  sensorFactor, simulate, type Actions, type Plan, type WindowResult,
 } from "@/lib/planner";
 import { fToC, type Profile } from "@/lib/science";
 
@@ -43,8 +43,15 @@ function niceDate(date: string) {
   }).format(new Date(`${date}T00:00Z`));
 }
 
+/** Hours from solar noon to sunset, from latitude and date. It only sets the light in the 3D scene. */
+function halfDay(latitude: number, date: string) {
+  const day = (Date.parse(date) - Date.parse(`${date.slice(0, 4)}-01-01`)) / 864e5;
+  const tilt = -0.409 * Math.cos((2 * Math.PI * (day + 10)) / 365);
+  return (Math.acos(Math.min(0.97, Math.max(-0.97, -Math.tan((latitude * Math.PI) / 180) * Math.tan(tilt)))) * 12) / Math.PI;
+}
+
 /** One sentence answer, honest about the cases where nothing is good. */
-function describe(planned: WindowResult, best: WindowResult | null, passed: boolean) {
+function describe(planned: WindowResult, best: WindowResult | null, passed: boolean): { title: string; detail: string; swap?: boolean } {
   if (!best) {
     return {
       title: "No start time fits those limits",
@@ -70,7 +77,7 @@ function describe(planned: WindowResult, best: WindowResult | null, passed: bool
   const lead = best.avoidHours > 0
     ? `No good time on this day. ${pad(best.start)} is the least bad`
     : `Go at ${pad(best.start)}, not ${pad(planned.start)}`;
-  return { title: lead, detail: `${dose} ${heat}${passed ? " Your planned start has already passed." : ""}` };
+  return { swap: best.avoidHours === 0, title: lead, detail: `${dose} ${heat}${passed ? " Your planned start has already passed." : ""}` };
 }
 
 /** Short safety steps for the recommended window, each tied to a source in the drawer. */
@@ -121,6 +128,8 @@ export function ClearHour() {
   const loading = result?.key !== key;
   const error = !loading ? result?.error : undefined;
   const conditions = result?.data;
+  const saved = !loading && conditions !== undefined && conditions.mode !== "live" && conditions.mode !== "replay";
+  const city = saved ? conditions.place.name : place.name;
 
   const view = useMemo(() => {
     if (!conditions) return null;
@@ -156,8 +165,13 @@ export function ClearHour() {
   const who = PRESETS.find((p) => JSON.stringify(p.profile) === JSON.stringify(profile));
   const example = day === "replay" ? EXAMPLES.findIndex((e) => e.place.latitude === place.latitude && e.date === replayDate) : -1;
   const ride: Ride | null = useMemo(
-    () => view?.planned && !error ? { hours: view.hours, planned: view.planned, best: view.best, profile, who: who?.name ?? "Your profile" } : null,
-    [view, error, profile, who],
+    () => {
+      if (!view?.planned || error) return null;
+      const { planned, best, hours } = view;
+      const dose = simulate(planned, best, profile, actions).at(-1)!.dose;
+      return { hours, half: halfDay(place.latitude, view.date), planned, best, profile, who: who?.name ?? "Your profile", after: { dose, start: actions.shift && best ? best.start : planned.start } };
+    },
+    [view, error, profile, who, actions, place],
   );
   const openSettings = () => settings.current?.showModal();
 
@@ -192,6 +206,49 @@ export function ClearHour() {
             onPause={() => setPaused(!paused)} onScrub={setScrub} onStart={moveStart}
           />
         )}
+        after={<>
+      {ride && view && conditions && (
+        <main>
+          <Simulator planned={ride.planned} best={ride.best} profile={profile} actions={actions} onActions={setActions} />
+
+          <section className="wrap py-10 max-sm:px-2" aria-labelledby="day-title">
+            <div className="glass rounded-[2rem] p-4 sm:p-10">
+              <h2 id="day-title" className="display max-w-5xl text-[clamp(2.2rem,5vw,4.6rem)]">One day, 24 different risks</h2>
+              <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-14">
+                <DayRibbon hours={ride.hours} planned={ride.planned} best={ride.best} notBefore={view.notBefore} onPickStart={moveStart} />
+                <div>
+                  {([["Your plan", ride.planned], [ride.best?.avoidHours ? "Least bad time" : "Best time", ride.best]] as const).map(([label, w]) => w && (
+                    <div key={label} className="border-t border-line py-4">
+                      <h3 className="flex flex-wrap items-center gap-2 font-bold">{label}, {pad(w.start)} to {w.end === 24 ? "24:00" : pad(w.end)} <VerdictBadge verdict={w.verdict} /></h3>
+                      <p className="mt-1 tabular-nums">{Math.round(w.doseUg)} µg PM2.5 breathed in. {count(w.avoidHours)} to avoid, {count(w.careHours)} to take care.</p>
+                    </div>
+                  ))}
+                  {steps.length > 0 && (
+                    <div className="border-t border-line py-4">
+                      <h3 className="font-bold">If you go at {pad((ride.best ?? ride.planned).start)}</h3>
+                      <ul className="mt-2 list-disc space-y-2 pl-5">{steps.map((s) => <li key={s}>{s}</li>)}</ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {ride.best && (
+            <ShiftCard input={{ city: conditions.place.name, date: view.date, planned: ride.planned, best: ride.best, hours: ride.hours, earliest: plan.earliest, latest: plan.latest }} />
+          )}
+        </main>
+      )}
+      <footer className="bg-page/85 py-12 backdrop-blur-md">
+        <div className="wrap space-y-3 text-sm text-white/85">
+          <p className="display text-3xl text-white">ClearHour</p>
+          <p className="max-w-3xl">
+            Educational tool, not medical advice. The scene is an illustration. The dust wall follows each hour’s PM2.5 on a log scale, and the sand in the lungs is in proportion to the dose. Real particles are far too small to see and do not pile up like this. Weather and air data by <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a> (CC BY 4.0), air quality from the <a className="underline" href="https://atmosphere.copernicus.eu/" target="_blank" rel="noreferrer">Copernicus Atmosphere Monitoring Service</a> (CAMS ENSEMBLE and global forecasts).
+          </p>
+          <p className="max-w-3xl">Made for HackTheCure 2026, Environmental Development track. The code was written with Claude Opus 5.6, an AI assistant. Nothing you enter leaves your browser except the city search and its coordinates.</p>
+        </div>
+      </footer>
+        </>}
       >
         <header className="flex items-center justify-between gap-4 py-4 sm:py-6">
           <p className="display text-2xl">ClearHour</p>
@@ -204,9 +261,10 @@ export function ClearHour() {
             <option value="custom">Someone else</option>
           </select>
           <span>in</span>
-          <button type="button" className="word" onClick={openSettings} aria-label={`City: ${place.name}. Change`}>{place.name}</button>
+          <button type="button" className="word" onClick={openSettings} aria-label={`City: ${city}. Change`}>{city}</button>
           <span>on</span>
-          <select aria-label="Day" className="word" value={example >= 0 ? example : activeDay} onChange={(e) => pickDay(e.target.value)}>
+          <select aria-label="Day" className="word" value={saved ? "saved" : example >= 0 ? example : activeDay} onChange={(e) => pickDay(e.target.value)}>
+            {saved && <option value="saved">a saved day</option>}
             <option value="today">today</option>
             <option value="tomorrow">tomorrow</option>
             {EXAMPLES.map((e, i) => (
@@ -224,13 +282,13 @@ export function ClearHour() {
           </button>
         </p>
 
-        <div aria-busy={loading} className={`mt-4 max-w-5xl transition-opacity sm:mt-[4svh] ${loading && view ? "opacity-60" : ""}`}>
+        <div aria-busy={loading} className={`mt-4 max-w-5xl transition-opacity sm:mt-[3svh] ${loading && view ? "opacity-60" : ""}`}>
           {error ? (
             <div role="alert">
               <h1 className="display text-[clamp(2.2rem,6vw,5rem)]">No data right now</h1>
               <p className="mt-4 flex max-w-xl items-start gap-3 text-lg"><CloudOff className="mt-1 size-5 shrink-0" aria-hidden /> {error}</p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <button type="button" onClick={() => setAttempt((n) => n + 1)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sun px-5 font-bold text-ink">
+                <button type="button" onClick={() => setAttempt((n) => n + 1)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sun px-5 font-bold text-deep">
                   <RotateCw className="size-5" aria-hidden /> Try again
                 </button>
                 <button type="button" onClick={() => { setSensor(""); setResult({ key, data: savedSample() }); }} className="min-h-11 cursor-pointer rounded-full border border-white/50 px-5 font-semibold hover:bg-white/10">
@@ -241,14 +299,20 @@ export function ClearHour() {
           ) : view && conditions ? (
             answer && view.planned ? (
               <>
-                <h1 className={`display ${answer.title.length > 26 ? "text-[clamp(2.1rem,min(5.4vw,7svh),5.4rem)] lg:max-w-[50vw]" : "text-[clamp(2.3rem,min(7.2vw,12svh),7.2rem)]"}`} aria-live="polite">{answer.title}</h1>
-                <p className="mt-4 max-w-xl text-base sm:text-xl">{answer.detail}</p>
+                {answer.swap && view.best ? (
+                  <h1 aria-live="polite" aria-label={answer.title}>
+                    <span className="display block text-[clamp(1.6rem,3.2vw,3rem)]">Go at</span>
+                    <span className="clock mt-3 block text-[clamp(5.2rem,min(16vw,19svh),14rem)] text-sun sm:mt-4">{pad(view.best.start)}</span>
+                    <span className="mt-4 flex items-end gap-3 sm:mt-6"><span className="display text-[clamp(1.6rem,3.2vw,3rem)]">not</span> <span className="clock text-[clamp(1.8rem,3.8vw,3.5rem)]" style={{ fontVariationSettings: '"YEAR" 2022' }}>{pad(view.planned.start)}</span></span>
+                  </h1>
+                ) : <h1 className="display max-w-3xl text-[clamp(2.3rem,min(6vw,8svh),5.6rem)]" aria-live="polite">{answer.title}</h1>}
+                <p className="mt-4 max-w-xl text-base sm:text-lg">{answer.detail}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-6">
                 <button
-                  type="button" onClick={() => { release(); scrollTo({ top: innerHeight * 1.05, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sun px-5 font-bold text-ink hover:bg-white"
+                  type="button" onClick={() => { release(); scrollTo({ top: innerHeight * 1.25, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sun px-5 font-bold text-deep hover:bg-white"
                 >
-                  Ride through both <ArrowDown className="size-5" aria-hidden />
+                  See it from the inside <ArrowDown className="size-5" aria-hidden />
                 </button>
                 <p className="text-sm text-white/85">
                   {conditions.place.name}, {niceDate(view.date)}. {conditions.mode === "live" ? "Live forecast" : conditions.mode === "replay" ? "Replay of a past day" : "Saved real data, not live"}
@@ -263,52 +327,9 @@ export function ClearHour() {
         </div>
       </Stage>
 
-      {ride && view && conditions && (
-        <main>
-          <Simulator planned={ride.planned} best={ride.best} profile={profile} actions={actions} onActions={setActions} />
-
-          <section className="py-16 sm:py-28" aria-labelledby="day-title">
-            <div className="wrap">
-              <h2 id="day-title" className="display max-w-5xl text-[clamp(2.4rem,6vw,5.5rem)]">One day, 24 different risks</h2>
-              <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-20">
-                <DayRibbon hours={ride.hours} planned={ride.planned} best={ride.best} notBefore={view.notBefore} onPickStart={moveStart} />
-                <div>
-                  {([["Your plan", ride.planned], [ride.best?.avoidHours ? "Least bad time" : "Best time", ride.best]] as const).map(([label, w]) => w && (
-                    <div key={label} className="border-t-2 border-ink py-4">
-                      <h3 className="flex flex-wrap items-center gap-2 font-bold">{label}, {pad(w.start)} to {w.end === 24 ? "24:00" : pad(w.end)} <VerdictBadge verdict={w.verdict} /></h3>
-                      <p className="mt-1 tabular-nums">{Math.round(w.doseUg)} µg PM2.5 breathed in. {count(w.avoidHours)} to avoid, {count(w.careHours)} to take care.</p>
-                    </div>
-                  ))}
-                  {steps.length > 0 && (
-                    <div className="border-t-2 border-ink py-4">
-                      <h3 className="font-bold">If you go at {pad((ride.best ?? ride.planned).start)}</h3>
-                      <ul className="mt-2 list-disc space-y-2 pl-5">{steps.map((s) => <li key={s}>{s}</li>)}</ul>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {ride.best && (
-            <ShiftCard input={{ city: conditions.place.name, date: view.date, planned: ride.planned, best: ride.best, hours: ride.hours, earliest: plan.earliest, latest: plan.latest }} />
-          )}
-        </main>
-      )}
-
-      <footer className="bg-night py-12 text-white">
-        <div className="wrap space-y-3 text-sm text-white/85">
-          <p className="display text-3xl text-white">ClearHour</p>
-          <p className="max-w-3xl">
-            Educational tool, not medical advice. The street is an illustration: its haze and dust follow each hour’s PM2.5 on a log scale. Weather and air data by <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a> (CC BY 4.0), air quality from the <a className="underline" href="https://atmosphere.copernicus.eu/" target="_blank" rel="noreferrer">Copernicus Atmosphere Monitoring Service</a> (CAMS ENSEMBLE and global forecasts).
-          </p>
-          <p className="max-w-3xl">Made for HackTheCure 2026, Environmental Development track. The code was written with Claude Opus 5.6, an AI assistant. Nothing you enter leaves your browser except the city search and its coordinates.</p>
-        </div>
-      </footer>
-
       <dialog
         ref={settings} aria-labelledby="settings-title" onClick={(e) => { if (e.target === settings.current) settings.current?.close(); }}
-        className="m-0 ml-auto h-dvh max-h-none w-full max-w-md overflow-y-auto bg-white text-ink"
+        className="m-0 ml-auto h-dvh max-h-none w-full max-w-md overflow-y-auto bg-white text-ink paper"
       >
         <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white px-5 py-3">
           <h2 id="settings-title" className="text-2xl font-extrabold">Your details</h2>

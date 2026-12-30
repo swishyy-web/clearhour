@@ -3,7 +3,7 @@ import type { Verdict } from "@/lib/science";
 
 export const VERDICT = {
   go: { label: "Go", Icon: Check, bar: "bg-go", chip: "bg-go-tint", icon: "text-go" },
-  care: { label: "Take care", Icon: TriangleAlert, bar: "bg-care", chip: "bg-care-tint", icon: "text-[#8a5d00]" },
+  care: { label: "Take care", Icon: TriangleAlert, bar: "bg-care", chip: "bg-care-tint", icon: "text-care" },
   avoid: { label: "Avoid", Icon: Ban, bar: "bg-avoid bar-avoid", chip: "bg-avoid-tint", icon: "text-avoid" },
 } as const;
 
