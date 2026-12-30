@@ -61,8 +61,8 @@ export function ProfileForm({ profile, plan, onProfile, onPlan }: {
 }) {
   const reasons = sensitiveReasons(profile);
   return (
-    <form className="panel" onSubmit={(e) => e.preventDefault()}>
-      <h2 className="font-display text-xl font-bold">Who is going out?</h2>
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2 className="text-xl font-bold">Who is going out?</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {PRESETS.map((p) => {
           const selected = JSON.stringify(p.profile) === JSON.stringify(profile);
@@ -72,7 +72,7 @@ export function ProfileForm({ profile, plan, onProfile, onPlan }: {
               type="button"
               aria-pressed={selected}
               onClick={() => { onProfile(p.profile); onPlan(p.plan); }}
-              className={`min-h-10 cursor-pointer rounded-lg border px-3 text-sm font-semibold transition-colors ${selected ? "border-deep bg-deep text-white" : "border-line hover:border-brand"}`}
+              className={`min-h-10 cursor-pointer rounded-lg border px-3 text-sm font-semibold transition-colors ${selected ? "border-brand bg-brand text-white" : "border-line hover:border-brand"}`}
             >
               {p.name}
             </button>
@@ -112,7 +112,7 @@ export function ProfileForm({ profile, plan, onProfile, onPlan }: {
           : "General limits apply. None of these choices is on AirNow’s list of sensitive groups."}
       </p>
 
-      <h2 className="mt-6 border-t border-line pt-5 font-display text-xl font-bold">What is the plan?</h2>
+      <h2 className="mt-6 border-t border-line pt-5 text-xl font-bold">What is the plan?</h2>
       <div className="mt-3 grid grid-cols-2 gap-4">
         <HourSelect label="Planned start" value={plan.start} from={0} to={24 - plan.duration} onChange={(start) => onPlan({ ...plan, start })} />
         <label className="block text-sm font-semibold">

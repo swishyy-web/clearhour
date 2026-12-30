@@ -46,12 +46,12 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
       <div className="mt-4" onMouseLeave={() => setFocusHour(null)}>
         <div className="grid gap-y-1" style={columns}>
           <Bracket window={planned} label="Your plan" tone="bg-white ring-2 ring-inset ring-ink" row={1} />
-          {best && <Bracket window={best} label={best.avoidHours ? "Least bad" : "Best time"} tone="bg-deep" row={2} />}
+          {best && <Bracket window={best} label={best.avoidHours ? "Least bad" : "Best time"} tone="bg-brand" row={2} />}
         </div>
 
         <div className="relative mt-2 grid h-44 items-end border-b border-soft" style={columns}>
           <div className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-ink/60" style={{ bottom: `${who}%` }}>
-            <span className="absolute bottom-0.5 left-0 rounded bg-white/90 px-1 text-xs font-semibold">WHO daily guideline {WHO_PM25_24H}</span>
+            <span className="absolute bottom-0.5 left-0 rounded bg-page px-1 text-xs font-semibold">WHO daily guideline {WHO_PM25_24H}</span>
           </div>
           {Array.from({ length: 24 }, (_, hour) => {
             const h = byHour.get(hour);
@@ -66,7 +66,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
                 onBlur={() => setFocusHour(null)}
                 onClick={() => onPickStart(hour)}
                 aria-label={`${pad(hour)}: PM2.5 ${Math.round(h.pm25)}, feels like ${Math.round(fToC(h.feelsF))} °C, ${VERDICT[h.verdict].label}${past ? ", already passed" : ""}. Start my plan here.`}
-                className={`group flex h-full cursor-pointer items-end px-px sm:px-0.5 ${shown.hour === hour ? "bg-page" : ""}`}
+                className={`group flex h-full cursor-pointer items-end px-px sm:px-0.5 ${shown.hour === hour ? "bg-ink/10" : ""}`}
               >
                 <span
                   className={`block w-full rounded-t ${VERDICT[h.verdict].bar} ${past ? "opacity-35" : ""} transition-[height] duration-300`}
@@ -105,7 +105,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
         </div>
       </div>
 
-      <div className="mt-4 min-h-20 rounded-lg bg-page p-3" aria-live="polite">
+      <div className="mt-4 min-h-20 rounded-lg bg-white p-4" aria-live="polite">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <strong className="tabular-nums">{pad(shown.hour)}</strong>
           <VerdictBadge verdict={shown.verdict} />
@@ -123,7 +123,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
         <summary className="cursor-pointer py-2 font-semibold text-brand">Show the hours as a table</summary>
         <div className="max-h-80 overflow-auto">
           <table className="w-full text-left tabular-nums">
-            <thead className="sticky top-0 bg-white">
+            <thead className="sticky top-0 bg-page">
               <tr>{["Hour", "PM2.5", "AQI", "Feels like", "Verdict"].map((t) => <th key={t} className="py-1.5 pr-3">{t}</th>)}</tr>
             </thead>
             <tbody>

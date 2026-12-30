@@ -18,7 +18,7 @@ export function EvidenceDrawer() {
     <>
       <button
         type="button" onClick={() => dialog.current?.showModal()}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/40 px-3 font-semibold text-white hover:bg-white/10 sm:px-4"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/40 px-4 font-semibold text-white hover:bg-white/10"
       >
         <BookOpen className="size-5" aria-hidden /> <span>Evidence<span className="hidden sm:inline"> and method</span></span>
       </button>
@@ -28,14 +28,14 @@ export function EvidenceDrawer() {
         className="m-0 ml-auto h-dvh max-h-none w-full max-w-2xl overflow-y-auto bg-white text-ink"
       >
         <div className="sticky top-0 flex items-center justify-between border-b border-line bg-white px-5 py-3">
-          <h2 id="evidence-title" className="font-display text-2xl font-bold">Evidence and method</h2>
+          <h2 id="evidence-title" className="text-2xl font-extrabold">Evidence and method</h2>
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-page">
             <X className="size-6" aria-hidden />
           </button>
         </div>
         <div className="space-y-6 px-5 py-6">
           <section>
-            <h3 className="font-display text-lg font-bold">How the answer is worked out</h3>
+            <h3 className="text-lg font-bold">How the answer is worked out</h3>
             <ol className="mt-2 list-decimal space-y-2 pl-5">
               <li>Each hour gets an air rating. PM2.5 uses the EPA’s 2024 breakpoints, PM10 and ozone use Open-Meteo’s US AQI, and the worst one counts.</li>
               <li>Each hour gets a heat rating from the US National Weather Service heat index. The direct sun option adds its worst case of 15 °F (8 °C) from 07:00 to 18:00.</li>
@@ -47,7 +47,7 @@ export function EvidenceDrawer() {
             </p>
           </section>
           <section>
-            <h3 className="font-display text-lg font-bold">What this tool cannot tell you</h3>
+            <h3 className="text-lg font-bold">What this tool cannot tell you</h3>
             <ul className="mt-2 list-disc space-y-2 pl-5">
               <li>Your personal chance of getting ill. It compares exposure between choices; it does not predict disease.</li>
               <li>The air on your exact street. The global model has cells about 45 km wide, so roads and dust sites can be worse. Enter a local sensor reading to correct it.</li>
@@ -59,7 +59,7 @@ export function EvidenceDrawer() {
           </section>
           {GROUPS.map(({ key, title }) => (
             <section key={key}>
-              <h3 className="font-display text-lg font-bold">{title}</h3>
+              <h3 className="text-lg font-bold">{title}</h3>
               <ul className="mt-2 divide-y divide-line border-y border-line">
                 {SOURCES.filter((s) => s.group === key).map((s) => (
                   <li key={s.id} className="py-3">
