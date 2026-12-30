@@ -183,7 +183,7 @@ export const SOURCES: Source[] = [
     title:
       "Contextual Factors That Impact the Performance of Portable Air Cleaners: A Critical Review",
     publisher: "Environmental Science & Technology",
-    year: "2025",
+    year: "2026",
     url: "https://doi.org/10.1021/acs.est.5c12929",
     usedFor:
       "Range allowed for the air cleaner slider: average indoor PM2.5 reductions of 6.3–82.7% across 41 randomized home trials.",
