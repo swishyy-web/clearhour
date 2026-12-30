@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { pad, referenceDose, type PlannedHour, type WindowResult } from "@/lib/planner";
 import { fToC, type Profile } from "@/lib/science";
 import { startGlide, stepGlide } from "@/lib/glide";
-import { STORY, insideAt, shotAt } from "@/scene/shots";
+import { PACE, STORY, insideAt, shotAt, storyAt } from "@/scene/shots";
 import type { makeWorld } from "@/scene/world";
 
 type World = ReturnType<typeof makeWorld>;
@@ -72,8 +72,8 @@ export function Stage({ ride, scrub, motion, onHour, onRelease, children, dock, 
   }, [ride, scrub, motion, onHour, onRelease]);
   useEffect(() => {
     document.documentElement.dataset.motion = motion ? "on" : "off";
-    if (motion) return startGlide();
   }, [motion]);
+  useEffect(startGlide, []);
   const start = ride?.planned.start, target = ride?.best?.start;
   useEffect(() => {
     live.current.since = performance.now();
@@ -100,7 +100,7 @@ export function Stage({ ride, scrub, motion, onHour, onRelease, children, dock, 
       if (!el) return;
       el.style.opacity = k.toFixed(3);
       el.style.visibility = k < 0.02 ? "hidden" : "visible";
-      el.style.transform = calm ? "" : `translateY(${y.toFixed(1)}px)`;
+      el.style.transform = `translateY(${y.toFixed(1)}px)`;
     };
     const count = (el: HTMLElement | null, value: number) => {
       const n = el?.querySelector("[data-dose]");
@@ -113,7 +113,7 @@ export function Stage({ ride, scrub, motion, onHour, onRelease, children, dock, 
       const raw = (now - last) / 1000, dt = Math.min(0.05, raw);
       last = now;
       stepGlide(now);
-      const L = live.current, vh = innerHeight, p = clamp((scrollY - box.offsetTop) / vh, 0, STORY + 0.9);
+      const L = live.current, vh = innerHeight, p = clamp(storyAt((scrollY - box.offsetTop) / vh), 0, STORY + 0.9);
       calm = !L.motion;
       const night = box.querySelector("[data-night]")?.getBoundingClientRect().top;
       const end = night === undefined ? 0 : ramp(0.9, 0.2, night / vh);
@@ -152,7 +152,7 @@ export function Stage({ ride, scrub, motion, onHour, onRelease, children, dock, 
         if (r) level = levelOf(r.planned.doseUg, r);
       }
       wasScrub = L.scrub !== null;
-      if (hour === null || calm) hour = want;
+      if (hour === null) hour = want;
       const top = (p < 0.4 && L.scrub === null ? 4.5 : 16) * dt;
       hour += clamp((want - hour) * (1 - Math.exp(-dt * 7)), -top, top);
       if (Math.abs(want - hour) < 0.01) hour = want;
@@ -160,10 +160,10 @@ export function Stage({ ride, scrub, motion, onHour, onRelease, children, dock, 
       if (r && whole !== told) L.onHour((told = whole));
 
       if (!world) return;
-      const s = r ? sample(r.hours, hour) : NEUTRAL, f = calm ? 1 : 1 - Math.exp(-dt * 4);
+      const s = r ? sample(r.hours, hour) : NEUTRAL, f = 1 - Math.exp(-dt * 4);
       air.pm25 += (s.pm25 - air.pm25) * f;
-      fill += (level - fill) * (calm ? 1 : 1 - Math.exp(-dt * 2.4));
-      cam = cam === null || calm ? p + end : cam + (p + end - cam) * (1 - Math.exp(-dt * 8));
+      fill += (level - fill) * (1 - Math.exp(-dt * 2.4));
+      cam = cam === null ? p + end : cam + (p + end - cam) * (1 - Math.exp(-dt * 8));
       opened += dt;
       const tall = cv.clientWidth < cv.clientHeight, shot = shotAt(cam, tall), inside = insideAt(cam);
       const settle = calm ? 0 : (1 - clamp(opened / 3.2)) ** 3 * (1 - clamp(cam * 3)), drift = 1 - Math.exp(-dt * 3);
@@ -212,7 +212,7 @@ export function Stage({ ride, scrub, motion, onHour, onRelease, children, dock, 
       <div className="sky sticky top-0 h-lvh overflow-hidden">
         <canvas ref={canvas} className="size-full opacity-0 transition-opacity duration-[1400ms]" aria-hidden />
       </div>
-      <div className="relative" style={{ marginTop: "-100lvh", height: `calc(${STORY * 100}svh + max(100svh, var(--stage-min)))` }}>
+      <div className="relative" style={{ marginTop: "-100lvh", height: `calc(${STORY * PACE * 100}svh + max(100svh, var(--stage-min)))` }}>
         <div className="stage sticky flex flex-col overflow-hidden">
           <div className="shade pointer-events-none absolute inset-0" />
           <div className="wrap relative min-h-0 flex-1">

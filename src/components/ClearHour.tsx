@@ -20,6 +20,7 @@ import {
 } from "@/lib/planner";
 import { fToC, type Profile } from "@/lib/science";
 import { glideTo } from "@/lib/glide";
+import { PACE } from "@/scene/shots";
 import { setMotion, useMotion } from "@/lib/motion";
 
 type Result = { key: string; data?: Conditions; error?: string };
@@ -213,7 +214,7 @@ export function ClearHour() {
         <main>
           <Simulator planned={ride.planned} best={ride.best} profile={profile} actions={actions} onActions={setActions} />
 
-          <section className="wrap py-10 max-sm:px-2" aria-labelledby="day-title">
+          <section className="wrap mt-[60svh] py-10 max-sm:px-2" aria-labelledby="day-title">
             <div className="glass rise rounded-[2rem] p-4 sm:p-10">
               <h2 id="day-title" className="display max-w-5xl text-[clamp(2.2rem,5vw,4.6rem)]">One day, 24 different risks</h2>
               <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-14">
@@ -311,7 +312,7 @@ export function ClearHour() {
                 <p key={answer.detail} className="arrive mt-4 max-w-xl text-base [animation-delay:120ms] sm:text-lg">{answer.detail}</p>
                 <div className="arrive mt-4 flex flex-wrap items-center gap-x-5 [animation-delay:240ms] gap-y-3 sm:mt-6">
                 <button
-                  type="button" onClick={() => { release(); glideTo(innerHeight * 1.82, 7); }}
+                  type="button" onClick={() => { release(); glideTo(innerHeight * 1.82 * PACE, 9); }}
                   className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sun px-5 font-bold text-deep hover:bg-white"
                 >
                   See it from the inside <ArrowDown className="size-5" aria-hidden />

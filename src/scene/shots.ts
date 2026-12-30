@@ -1,5 +1,9 @@
-/** Scroll chapters, in screen heights: hero, inside the airway, the better hour. The simulator (+0.9) and the night (+1.9) follow. */
+/** Story chapters, in story units: hero, inside the airway, the better hour. The simulator (+0.9) and the night (+1.9) follow. */
 export const STORY = 3.2;
+/** Screen heights of scrolling per story unit. Raise it to make the story longer. */
+export const PACE = 2.3;
+/** Screens scrolled to story position. After the story, one screen is one unit. */
+export const storyAt = (screens: number) => (screens < STORY * PACE ? screens / PACE : STORY + screens - STORY * PACE);
 export type Triple = [number, number, number];
 export interface Shot { at: number; pos: Triple; look: Triple; fov: number }
 

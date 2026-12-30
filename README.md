@@ -107,7 +107,7 @@ src/
 - The 50% default for an N95 without a fit test and the 45% default for an air cleaner are our assumptions. Both can be changed, within limits taken from the sources.
 - It does not know whether someone is used to the heat, or what heavy clothing adds.
 - The Arabic message was machine-drafted and needs review by a fluent speaker.
-- Motion follows the device setting for reduced motion. The play and pause button overrides it and is remembered in the browser.
+- Wind, dust and entrance motion follow the device setting for reduced motion. Scrolling is always smoothed. The play and pause button overrides it and is remembered in the browser.
 - The 3D scene is an illustration. The storm follows PM2.5 on a log scale but is not a visibility forecast. The sand level is proportional to the dose; real particles are far too small to see and do not pile up like this.
 - It has not been tested with real workers or patients.
 

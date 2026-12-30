@@ -19,7 +19,7 @@ export function ShiftCard({ input }: { input: CardInput }) {
   }
 
   return (
-    <section data-night className="flex min-h-svh items-center py-20 sm:py-28" aria-labelledby="card-title">
+    <section data-night className="mt-[60svh] flex min-h-svh items-center py-20 sm:py-28" aria-labelledby="card-title">
       <div className="wrap space-y-8">
       <div>
         <h2 id="card-title" className="display text-[clamp(2.6rem,7vw,6.5rem)]">Send it to the crew</h2>

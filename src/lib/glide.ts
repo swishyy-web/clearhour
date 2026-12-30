@@ -2,10 +2,12 @@ import Lenis from "lenis";
 
 let lenis: Lenis | null = null;
 
-/** Smooth wheel scrolling. Touch keeps the phone's own momentum. */
+/**
+ * Smooth wheel and keyboard scrolling. Touch keeps the phone's own momentum. It runs even with reduced motion:
+ * the camera is tied to the scroll, so without it every wheel step would jump the whole scene.
+ */
 export function startGlide() {
-  // Only started when motion is on (see motion.ts), so Lenis does not need its own check.
-  const mine = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothKeyboard: true, respectReducedMotion: false });
+  const mine = new Lenis({ lerp: 0.065, wheelMultiplier: 0.9, smoothKeyboard: true, respectReducedMotion: false });
   lenis = mine;
   return () => {
     mine.destroy();
