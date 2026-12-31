@@ -252,7 +252,7 @@ export function ClearHour() {
           <p className="max-w-3xl">
             Educational tool, not medical advice. The scene is an illustration. The dust wall follows each hour’s PM2.5 on a log scale, and the sand in the lungs is in proportion to the dose. Real particles are far too small to see and do not pile up like this. Weather and air data by <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a> (CC BY 4.0), air quality from the <a className="underline" href="https://atmosphere.copernicus.eu/" target="_blank" rel="noreferrer">Copernicus Atmosphere Monitoring Service</a> (CAMS ENSEMBLE and global forecasts).
           </p>
-          <p className="max-w-3xl">Made for HackTheCure 2026, Environmental Development track. The code was written with Claude Opus 5.6, an AI assistant. Nothing you enter leaves your browser except the city search and its coordinates.</p>
+          <p className="max-w-3xl">Made for HackTheCure 2026, Environmental Development and Disease Detection &amp; Prevention tracks. The code was written with Claude Opus 5.6, an AI assistant. Nothing you enter leaves your browser except the city search and its coordinates.</p>
         </div>
       </footer>
         </>}

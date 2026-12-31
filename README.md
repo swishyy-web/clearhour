@@ -6,6 +6,8 @@ Made for HackTheCure 2026, Environmental Development track.
 
 ![ClearHour advising a Cairo delivery rider to start at 16:00 instead of 12:00](docs/answer.jpg)
 
+**Live site:** https://swishyy-web.github.io/clearhour/
+
 ## The problem
 
 Air quality apps say "unhealthy today". That does not help a delivery rider, a building crew or a parent who still has to go out. They can often change **when** they go, how hard they work, and what protection they use, but no one shows them which change is worth making.
