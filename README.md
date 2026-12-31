@@ -2,7 +2,7 @@
 
 **Find the hour when outdoor work or play costs your body the least.**
 
-Made for HackTheCure 2026, Environmental Development track.
+Made for HackTheCure 2026, Environmental Development and Disease Detection & Prevention tracks.
 
 ![ClearHour advising a Cairo delivery rider to start at 16:00 instead of 12:00](docs/answer.jpg)
 
