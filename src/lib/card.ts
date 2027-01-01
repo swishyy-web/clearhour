@@ -10,6 +10,8 @@ export interface CardInput {
   hours: PlannedHour[];
   earliest: number;
   latest: number;
+  /** A forecast day with fewer hours to avoid, if there is one. */
+  better?: { date: string; best: WindowResult } | null;
 }
 
 /** [12,13,14,17] becomes "12:00–15:00, 17:00–18:00". */
@@ -29,7 +31,7 @@ const longDate = (date: string, locale: string) =>
 
 /** Plain text that fits in one phone message. */
 export function buildCard(input: CardInput, language: CardLanguage): string {
-  const { city, date, planned, best, hours, earliest, latest } = input;
+  const { city, date, planned, best, hours, earliest, latest, better } = input;
   const moved = best.start !== planned.start;
   const cut = percentCut(planned.doseUg, best.doseUg);
   const avoid = hourRanges(
@@ -38,6 +40,7 @@ export function buildCard(input: CardInput, language: CardLanguage): string {
       .map((h) => h.hour),
   );
   const hot = best.maxFeelsF >= 80;
+  const cold = best.hours.some((h) => h.cold);
   const veryHot = best.maxFeelsF >= 90;
   const range = (w: WindowResult) => `${pad(w.start)}–${pad(w.end)}`;
 
@@ -50,9 +53,11 @@ export function buildCard(input: CardInput, language: CardLanguage): string {
           moved && cut > 0 && `Fine dust breathed in: ${cut}% less`,
           best.avoidHours > 0 &&
             "Conditions are still unhealthy then. Postpone if you can.",
+          better && `${better.best.avoidHours ? "Less bad day" : "Better day"}: ${longDate(better.date, "en-GB")}, ${range(better.best)}`,
           avoid && `Avoid: ${avoid}`,
           hot && "Water: 1 cup every 15–20 minutes. Do not wait for thirst.",
           veryHot && "Rest: at least 15 minutes in shade or cool air every 2 hours.",
+          cold && "Cold: cover your skin. Check your face and fingers for numbness.",
           "Stop and get help if you feel dizzy or short of breath.",
         ]
       : [
@@ -61,11 +66,13 @@ export function buildCard(input: CardInput, language: CardLanguage): string {
           moved && `بدلًا من: ${range(planned)}`,
           moved && cut > 0 && `الغبار الدقيق المستنشق: أقل بنسبة ${cut}%`,
           best.avoidHours > 0 &&
-            "الهواء أو الحر غير صحي في هذا الوقت أيضًا. أجّل العمل إن أمكن.",
+            "الظروف غير صحية في هذا الوقت أيضًا. أجّل العمل إن أمكن.",
+          better && `${better.best.avoidHours ? "يوم أقل ضررًا" : "يوم أفضل"}: ${longDate(better.date, "ar-u-ca-gregory-nu-latn")}، ${range(better.best)}`,
           avoid && `تجنب: ${avoid}`,
           hot && "الماء: كوب كل 15 إلى 20 دقيقة، ولا تنتظر العطش.",
           veryHot &&
             "الراحة: 15 دقيقة على الأقل في الظل أو في مكان بارد كل ساعتين.",
+          cold && "البرد: غطِّ بشرتك، وانتبه لأي خدر في الوجه أو الأصابع.",
           "توقف واطلب المساعدة إذا شعرت بدوخة أو ضيق في التنفس.",
         ];
   return lines.filter(Boolean).join("\n");

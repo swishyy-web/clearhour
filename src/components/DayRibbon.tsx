@@ -5,7 +5,7 @@ import { VERDICT, VerdictBadge } from "./VerdictBadge";
 import { pad, type PlannedHour, type WindowResult } from "@/lib/planner";
 import { WHO_PM25_24H, fToC } from "@/lib/science";
 
-const LIMITS = { air: "air pollution", heat: "heat", law: "the Saudi midday work ban" } as const;
+const LIMITS = { air: "air pollution", heat: "heat", cold: "cold", law: "the Saudi midday work ban" } as const;
 
 function Bracket({ window, label, tone, row }: { window: WindowResult; label: string; tone: string; row: number }) {
   // The label sits beside the bar, on the roomier side, so one-hour windows stay readable.
@@ -95,7 +95,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
           {Array.from({ length: 24 }, (_, hour) => {
             const h = byHour.get(hour);
             if (!h) return <div key={hour} />;
-            const tint = h.feelsF >= 103 ? "bg-avoid text-deep" : h.feelsF >= 80 ? "bg-care-tint" : "bg-go-tint";
+            const tint = h.feelsF <= -18 ? "bg-avoid text-deep" : h.cold ? "bg-care-tint" : h.feelsF >= 103 ? "bg-avoid text-deep" : h.feelsF >= 80 ? "bg-care-tint" : "bg-go-tint";
             return (
               <div key={hour} className={`flex h-7 items-center justify-center text-xs font-semibold tabular-nums ${tint} ${hour < notBefore ? "opacity-45" : ""}`}>
                 <span className="hidden sm:inline">{Math.round(fToC(h.feelsF))}</span>
@@ -114,7 +114,7 @@ export function DayRibbon({ hours, planned, best, notBefore, onPickStart }: {
           <span className="tabular-nums">Feels like {Math.round(fToC(shown.feelsF))} °C</span>
         </p>
         <p className="mt-1 text-sm text-soft">
-          {shown.airLabel} air, US AQI {shown.aqi > 300 ? "over 300" : shown.aqi} from {shown.driver}. Heat: {shown.heatLabel.toLowerCase()}.
+          {shown.airLabel} air, US AQI {shown.aqi > 300 ? "over 300" : shown.aqi} from {shown.driver}. {shown.cold ? "Cold" : "Heat"}: {shown.heatLabel.toLowerCase()}.
           {shown.limitedBy.length > 0 && ` Limited by ${shown.limitedBy.map((l) => LIMITS[l]).join(" and ")}.`}
         </p>
       </div>

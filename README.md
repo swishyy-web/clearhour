@@ -22,7 +22,9 @@ It matters because heat and dirty air add up. In a California study, deaths rose
 4. **Test what helps**: move the time, lower the effort, rest indoors, run an air cleaner, wear an N95. Bars show the PM2.5 breathed in after each step.
 5. **See it from the inside.** Two giant glass lungs stand in a desert. The light follows the hour, the dust storm follows that hour's PM2.5, and sand fills the lungs in proportion to the dose. Scrolling dives down the windpipe during your plan, then shows the better time. In the simulator, each action you switch on empties the lungs.
 6. **Send it** as a short English or Arabic message that works in any chat app.
-7. **Save the plan as a link.** It reopens the same city, person and hours with the latest forecast, so a supervisor can check it every day. The plan sits after the `#`, which browsers do not send to the server.
+7. **Compare four days.** If today is bad, it shows a better day to move to, and adds the new time to your calendar.
+8. **Spot illness early.** Tick the signs you see, such as confusion or blue lips, to get how urgent it is and the first steps, from CDC NIOSH, MedlinePlus, the NHS and the American Heart Association. It sorts by urgency and does not diagnose.
+9. **Save the plan as a link.** It reopens the same city, person and hours with the latest forecast, so a supervisor can check it every day. The plan sits after the `#`, which browsers do not send to the server.
 
 It can also replay real past days back to September 2022, correct the forecast with a local sensor reading, and fall back to a saved real day if the API is down.
 
@@ -65,7 +67,7 @@ npm run dev        # http://localhost:3000
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs the 56 unit tests |
+| `npm test` | Runs the 70 unit tests |
 | `npm run typecheck` | Checks types |
 | `npm run lint` | Runs ESLint |
 | `npm run backtest` | Repeats the full-year test (downloads about 5 MB once) |
@@ -93,6 +95,7 @@ Everything runs in the browser. There is no server, account, database or trackin
 
 - **Air rating:** PM2.5 uses the EPA 2024 breakpoints. PM10 and ozone use Open-Meteo's US AQI. The worst one counts.
 - **Heat rating:** the US National Weather Service heat index, plus up to 15 °F in direct sun.
+- **Cold rating:** at 0 °C and below, Environment Canada's wind chill. Take care from -10 and Avoid from -28, where bare skin can freeze in 10 to 30 minutes. Using its bands as our two cut-offs is our choice.
 - **Verdict:** the stricter of the two. Sensitive groups get AirNow's stricter advice. Saudi midday ban hours are always Avoid for outdoor workers.
 - **Best window:** fewest Avoid hours, then fewest Take care hours, then lowest dose. A test compares this with brute force over 200 random days.
 - **Dose:** `PM2.5 (µg/m³) × air breathed (m³/min) × minutes × share not blocked`
@@ -170,8 +173,14 @@ Claude Opus 5.6 (Anthropic), used through Claude Code, wrote most of the code, t
 17. [Contextual Factors That Impact the Performance of Portable Air Cleaners: A Critical Review](<https://doi.org/10.1021/acs.est.5c12929>). Environmental Science & Technology, 2026. Range allowed for the air cleaner slider: average indoor PM2.5 reductions of 6.3–82.7% across 41 randomized home trials.
 18. [Assigned Protection Factors for the Revised Respiratory Protection Standard](<https://www.osha.gov/sites/default/files/publications/3352-APF-respirators.pdf>). US Occupational Safety and Health Administration, 2009. Upper limit for the mask slider: a protection factor of 10 (90% less) for fit-tested half masks, including filtering facepieces.
 19. [Wildfire Smoke Course: Strategies to Reduce Exposure Outdoors](<https://www.epa.gov/wildfire-smoke-course/strategies-reduce-exposure-outdoors>). US Environmental Protection Agency, Accessed 2026. Mask cautions: surgical and dust masks do not work for smoke, respirators do not fit very young children, and they can add to heat illness risk.
-20. [Open-Meteo weather, air quality and geocoding APIs](<https://open-meteo.com/en/docs/air-quality-api>). Open-Meteo, using Copernicus CAMS air quality data, Live. All hourly PM2.5, PM10, ozone, temperature and humidity values. Licensed CC BY 4.0.
+20. [Open-Meteo weather, air quality and geocoding APIs](<https://open-meteo.com/en/docs/air-quality-api>). Open-Meteo, using Copernicus CAMS air quality data, Live. All hourly PM2.5, PM10, ozone, temperature, humidity and wind values. Licensed CC BY 4.0.
 21. [Variability and Trends of PM2.5 Across Different Climatic Zones in Saudi Arabia (Munir et al.)](<https://doi.org/10.3390/atmos16040463>). Atmosphere, 2025. Check on the live model: Riyadh's PM2.5 averaged 47.58 µg/m³ over 2001–2023 in a different dataset (MERRA-2).
+22. [Wind chill and the Wind Chill Index](<https://www.canada.ca/en/services/environment/weather/severeweather/wind-chill-index.html>). Environment and Climate Change Canada, 2025. Cold risk bands. At a wind chill of -28 to -39, bare skin can freeze in 10 to 30 minutes. Our wind chill formula is checked against the values on this page.
+23. [Heat-related Illnesses](<https://www.cdc.gov/niosh/heat-stress/about/illnesses.html>). CDC NIOSH, 2026. Signs and first aid for heat stroke, heat exhaustion and muscle breakdown (rhabdo).
+24. [Cold-related Illnesses in Workers](<https://www.cdc.gov/niosh/cold-stress/about/related-illness.html>). CDC NIOSH, 2026. Signs and first aid for hypothermia and frostbite.
+25. [Signs of an asthma attack](<https://medlineplus.gov/ency/patientinstructions/000062.htm>). MedlinePlus, US National Library of Medicine, 2026. Early signs of an asthma attack, and the danger signs that need an emergency call.
+26. [Asthma: how to treat an asthma attack](<https://www.nhs.uk/conditions/asthma/>). NHS, 2026. First steps in an asthma attack: sit up straight, use a reliever inhaler, and when to call for help.
+27. [Warning Signs of a Heart Attack](<https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack>). American Heart Association, 2024. Chest pain or pressure means calling the emergency number.
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0. Air quality data from the Copernicus Atmosphere Monitoring Service (CAMS ENSEMBLE and global forecasts).
 

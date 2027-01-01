@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, MessageCircle } from "lucide-react";
+import { CalendarPlus, Check, Copy, MessageCircle } from "lucide-react";
 import { buildCard, type CardInput, type CardLanguage } from "@/lib/card";
+import { buildCalendar, toUtc } from "@/lib/calendar";
 
-export function ShiftCard({ input }: { input: CardInput }) {
+export function ShiftCard({ input, timeZone }: { input: CardInput; timeZone?: string }) {
   const [language, setLanguage] = useState<CardLanguage>("en");
   const [copied, setCopied] = useState<string | null>(null);
   const text = buildCard(input, language);
@@ -16,6 +17,20 @@ export function ShiftCard({ input }: { input: CardInput }) {
     } catch {
       setCopied(null);
     }
+  }
+
+  function addToCalendar(zone: string) {
+    const { city, date, best } = input;
+    const file = buildCalendar({
+      title: `${language === "en" ? "Outdoor plan" : "خطة العمل في الخارج"}: ${city}`, text, place: city,
+      from: toUtc(date, best.start, zone), to: toUtc(date, best.end, zone), now: new Date(),
+    });
+    const url = URL.createObjectURL(new Blob([file], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `clearhour-${date}.ics`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return (
@@ -52,6 +67,11 @@ export function ShiftCard({ input }: { input: CardInput }) {
           >
             <MessageCircle className="size-5" aria-hidden /> Open in WhatsApp
           </a>
+          {timeZone && (
+            <button type="button" onClick={() => addToCalendar(timeZone)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/50 px-5 font-semibold hover:bg-white/10">
+              <CalendarPlus className="size-5" aria-hidden /> Add to calendar
+            </button>
+          )}
         </div>
       </div>
       </div>

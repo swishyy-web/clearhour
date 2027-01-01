@@ -9,18 +9,20 @@ import { Different } from "./Different";
 import { EvidenceDrawer } from "./EvidenceDrawer";
 import { PRESETS } from "@/lib/presets";
 import { planFromHash, type SavedPlan } from "@/lib/planlink";
+import { NextDays } from "./NextDays";
 import { ProfileForm } from "./ProfileForm";
 import { Reach } from "./Reach";
 import { ShiftCard } from "./ShiftCard";
 import { Simulator } from "./Simulator";
 import { Stage, type Ride } from "./Stage";
 import { VerdictBadge } from "./VerdictBadge";
+import { WarningSigns } from "./WarningSigns";
 import { YearTest } from "./YearTest";
 import {
-  REPLAY_MIN, RIYADH, loadConditions, savedSample, type Conditions, type Place,
+  FORECAST_DAYS, REPLAY_MIN, RIYADH, loadConditions, savedSample, type Conditions, type Place,
 } from "@/lib/openmeteo";
 import {
-  DEFAULT_ACTIONS, bestWindow, dayHours, evaluateWindow, pad, percentCut,
+  DEFAULT_ACTIONS, betterDay, bestWindow, dayHours, evaluateWindow, pad, percentCut,
   sensorFactor, simulate, type Actions, type Plan, type WindowResult,
 } from "@/lib/planner";
 import { fToC, type Profile } from "@/lib/science";
@@ -29,7 +31,8 @@ import { PACE } from "@/scene/shots";
 import { setMotion, useMotion } from "@/lib/motion";
 
 type Result = { key: string; data?: Conditions; error?: string };
-type DayChoice = "today" | "tomorrow" | "replay";
+/** Days from today in the city, or a past day. */
+type DayChoice = number | "replay";
 
 const REPLAY_START = "2026-07-20";
 const CAIRO: Place = {
@@ -59,18 +62,20 @@ function halfDay(latitude: number, date: string) {
 }
 
 /** One sentence answer, honest about the cases where nothing is good. */
-function describe(planned: WindowResult, best: WindowResult | null, passed: boolean): { title: string; detail: string; swap?: boolean } {
+function describe(planned: WindowResult, best: WindowResult | null, passed: boolean, wait: string): { title: string; detail: string; swap?: boolean } {
   if (!best) {
     return {
       title: "No start time fits those limits",
-      detail: "Allow an earlier start or a later finish, choose fewer hours, or switch to tomorrow.",
+      detail: `Allow an earlier start or a later finish, choose fewer hours, or pick another day.${wait}`,
     };
   }
   const cut = percentCut(planned.doseUg, best.doseUg);
-  const heat = `It feels like ${celsius(best.maxFeelsF)} at most, against ${celsius(planned.maxFeelsF)} in your plan.`;
+  const heat = best.minFeelsF <= 14 || planned.minFeelsF <= 14
+    ? `It feels as cold as ${celsius(best.minFeelsF)}, against ${celsius(planned.minFeelsF)} in your plan.`
+    : `It feels like ${celsius(best.maxFeelsF)} at most, against ${celsius(planned.maxFeelsF)} in your plan.`;
   if (best.start === planned.start) {
     return best.avoidHours > 0
-      ? { title: "There is no good time on this day", detail: `${pad(best.start)} is the least bad start, but it still includes hours to avoid. Postpone, shorten the task or add protection below.` }
+      ? { title: "There is no good time on this day", detail: `${pad(best.start)} is the least bad start, but it still includes hours to avoid. ${wait ? `Shorten the task or add protection below.${wait}` : "Postpone, shorten the task or add protection below."}` }
       : { title: `${pad(best.start)} is already your best start`, detail: "No other allowed time gives safer hours or a lower dose." };
   }
   const fewerAvoid = planned.avoidHours - best.avoidHours;
@@ -85,7 +90,7 @@ function describe(planned: WindowResult, best: WindowResult | null, passed: bool
   const lead = best.avoidHours > 0
     ? `No good time on this day. ${pad(best.start)} is the least bad`
     : `Go at ${pad(best.start)}, not ${pad(planned.start)}`;
-  return { swap: best.avoidHours === 0, title: lead, detail: `${dose} ${heat}${passed ? " Your planned start has already passed." : ""}` };
+  return { swap: best.avoidHours === 0, title: lead, detail: `${dose} ${heat}${passed ? " Your planned start has already passed." : ""}${wait}` };
 }
 
 /** Short safety steps for the recommended window, each tied to a source in the drawer. */
@@ -93,6 +98,7 @@ function careSteps(w: WindowResult, profile: Profile): string[] {
   const steps: string[] = [];
   if (w.maxFeelsF >= 80) steps.push("Drink a cup of water every 15 to 20 minutes, before you feel thirsty (NIOSH).");
   if (w.maxFeelsF >= 90) steps.push("Rest 15 minutes in shade or cool air at least every 2 hours (OSHA proposed rule).");
+  if (w.hours.some((h) => h.cold)) steps.push("Cover bare skin and take warm breaks. Check your face, fingers and toes for numb or white skin (Environment Canada).");
   if (profile.lungCondition) steps.push("Follow your asthma or lung action plan and keep quick-relief medicine with you (AirNow).");
   if (profile.heartCondition) steps.push("A racing heart, short breath or unusual tiredness: stop and contact a doctor (AirNow).");
   return steps;
@@ -158,25 +164,31 @@ function Planner({ saved: opened }: { saved: SavedPlan | null }) {
     const today = nowIso?.slice(0, 10) ?? dates[0];
     const nextHour = nowIso ? Number(nowIso.slice(11, 13)) + 1 : 0;
     // Until the visitor chooses, open tomorrow once today's plan has started.
-    const wantsTomorrow = nowIso !== null && (day === "tomorrow" || (day === null && plan.start < nextHour));
-    const date = wantsTomorrow ? dates[dates.length - 1] : today;
+    const wantsTomorrow = nowIso !== null && day === null && plan.start < nextHour;
+    const date = wantsTomorrow ? dates[dates.indexOf(today) + 1] : typeof day === "number" ? dates[dates.indexOf(today) + day] : today;
     const now = nowIso ? conditions.hours.find((h) => h.time === nowIso) : undefined;
     const reading = sensor.trim() === "" ? null : Number(sensor);
     const factor = sensorFactor(reading, now?.pm25);
     const hours = dayHours(conditions, date, profile, factor);
     const notBefore = nowIso && date === today ? nextHour : 0;
+    const days = nowIso
+      ? dates.slice(dates.indexOf(today), dates.indexOf(today) + FORECAST_DAYS).map((d) => ({
+        date: d, best: bestWindow(dayHours(conditions, d, profile, factor), plan, profile, d === today ? nextHour : 0),
+      }))
+      : [];
     return {
-      date, today, now, hours, notBefore, factor, wantsTomorrow,
+      days, better: betterDay(days, date), date, today, now, hours, notBefore, factor, wantsTomorrow,
       planned: evaluateWindow(hours, plan.start, plan.duration, profile),
       best: bestWindow(hours, plan, profile, notBefore),
     };
   }, [conditions, day, plan, profile, sensor]);
 
   const answer = view?.planned
-    ? describe(view.planned, view.best, plan.start < view.notBefore)
+    ? describe(view.planned, view.best, plan.start < view.notBefore, view.better
+      ? ` If it can wait, ${niceDate(view.better.date)} from ${pad(view.better.best.start)} has ${view.better.best.avoidHours ? "fewer" : "no"} hours to avoid.` : "")
     : null;
   const steps = view?.planned ? careSteps(view.best ?? view.planned, profile) : [];
-  const activeDay: DayChoice = day ?? (view?.wantsTomorrow ? "tomorrow" : "today");
+  const activeDay: DayChoice = day ?? (view?.wantsTomorrow ? 1 : 0);
   function choosePlace(p: Place) {
     setPlace(p);
     setSensor("");
@@ -204,7 +216,7 @@ function Planner({ saved: opened }: { saved: SavedPlan | null }) {
   }
   function pickDay(value: string) {
     setScrub(null);
-    if (value === "today" || value === "tomorrow") return setDay(value);
+    if (value.startsWith("+")) return setDay(Number(value));
     setDay("replay");
     if (value === "replay") return openSettings();
     const e = EXAMPLES[Number(value)];
@@ -251,14 +263,16 @@ function Planner({ saved: opened }: { saved: SavedPlan | null }) {
                   )}
                 </div>
               </div>
+              {view.days.length > 1 && <NextDays days={view.days} date={view.date} better={view.better?.date ?? null} onPick={(n) => { setScrub(null); setDay(n); }} />}
             </div>
           </section>
 
           <YearTest who={ride.who} />
           <Different />
+          <WarningSigns setting={ride.planned.hours.some((h) => h.cold) ? "cold" : ride.planned.maxFeelsF >= 80 ? "heat" : "mild"} />
 
           {ride.best && (
-            <ShiftCard input={{ city: conditions.place.name, date: view.date, planned: ride.planned, best: ride.best, hours: ride.hours, earliest: plan.earliest, latest: plan.latest }} />
+            <ShiftCard input={{ city: conditions.place.name, date: view.date, planned: ride.planned, best: ride.best, hours: ride.hours, earliest: plan.earliest, latest: plan.latest, better: view.better }} timeZone={conditions.mode === "live" ? conditions.timeZone : undefined} />
           )}
           <Reach key={JSON.stringify([conditions.place, plan, who?.name])} saved={who ? { place: conditions.place, who: who.name, plan } : null} />
         </main>
@@ -287,10 +301,13 @@ function Planner({ saved: opened }: { saved: SavedPlan | null }) {
           <span>in</span>
           <button type="button" className="word" onClick={openSettings} aria-label={`City: ${city}. Change`}>{city}</button>
           <span>on</span>
-          <select aria-label="Day" className="word" value={saved ? "saved" : example >= 0 ? example : activeDay} onChange={(e) => pickDay(e.target.value)}>
+          <select aria-label="Day" className="word" value={saved ? "saved" : example >= 0 ? example : activeDay === "replay" ? "replay" : `+${activeDay}`} onChange={(e) => pickDay(e.target.value)}>
             {saved && <option value="saved">a saved day</option>}
-            <option value="today">today</option>
-            <option value="tomorrow">tomorrow</option>
+            <option value="+0">today</option>
+            <option value="+1">tomorrow</option>
+            {Array.from({ length: FORECAST_DAYS - 2 }, (_, i) => i + 2).map((n) => (
+              <option key={n} value={`+${n}`}>{view?.days[n] ? niceDate(view.days[n].date) : `in ${n} days`}</option>
+            ))}
             {EXAMPLES.map((e, i) => (
               <optgroup key={e.label} label={`${e.place.name}: ${e.note}`}><option value={i}>{e.label}</option></optgroup>
             ))}
@@ -338,7 +355,12 @@ function Planner({ saved: opened }: { saved: SavedPlan | null }) {
                 >
                   See it from the inside <ArrowDown className="size-5" aria-hidden />
                 </button>
-                <p className="max-w-xl text-sm text-white/85">
+                {conditions.mode === "live" && view.best !== null && view.best.avoidHours > 0 && !view.better && (
+                  <button type="button" onClick={() => pickDay("1")} className="min-h-11 cursor-pointer rounded-full border border-white/50 px-5 font-semibold hover:bg-white/10">
+                    Try a day it can fix
+                  </button>
+                )}
+                <p className="basis-full max-w-md text-sm text-white/85">
                   {conditions.place.name}, {niceDate(view.date)}. {conditions.mode === "live" ? "Live forecast" : conditions.mode === "replay" ? "Replay of a past day" : "Saved real data, not live"}
                   {view.factor !== 1 && ", adjusted to your sensor"}.
                   {conditions.place.countryCode === "SA" && " Dust may read too high in Saudi cities, so compare the hours rather than trust the exact numbers."}
@@ -366,7 +388,7 @@ function Planner({ saved: opened }: { saved: SavedPlan | null }) {
           <div>
             <span className="mb-1 block text-sm font-semibold" id="day-label">Day</span>
             <div className="flex rounded-lg border border-line p-0.5" role="group" aria-labelledby="day-label">
-              {([["today", "Today"], ["tomorrow", "Tomorrow"], ["replay", "Past day"]] as const).map(([value, label]) => (
+              {([[0, "Today"], [1, "Tomorrow"], ["replay", "Past day"]] as const).map(([value, label]) => (
                 <button
                   key={value} type="button" aria-pressed={activeDay === value} onClick={() => setDay(value)}
                   className={`min-h-10 flex-1 cursor-pointer whitespace-nowrap rounded-md px-3 font-semibold ${activeDay === value ? "bg-brand text-white" : "hover:bg-page"}`}

@@ -1,7 +1,7 @@
 /** Every number used by the model points at one of these entries. */
 export interface Source {
   id: string;
-  group: "Air" | "Heat" | "Protection" | "Breathing" | "Data";
+  group: "Air" | "Heat" | "Protection" | "Breathing" | "Signs" | "Data";
   title: string;
   publisher: string;
   year: string;
@@ -209,6 +209,43 @@ export const SOURCES: Source[] = [
       "Mask cautions: surgical and dust masks do not work for smoke, respirators do not fit very young children, and they can add to heat illness risk.",
   },
   {
+    id: "eccc-wind-chill", group: "Heat",
+    title: "Wind chill and the Wind Chill Index",
+    publisher: "Environment and Climate Change Canada", year: "2025",
+    url: "https://www.canada.ca/en/services/environment/weather/severeweather/wind-chill-index.html",
+    usedFor: "Cold risk bands. At a wind chill of -28 to -39, bare skin can freeze in 10 to 30 minutes. Our wind chill formula is checked against the values on this page.",
+  },
+  {
+    id: "niosh-illness", group: "Signs",
+    title: "Heat-related Illnesses", publisher: "CDC NIOSH", year: "2026",
+    url: "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html",
+    usedFor: "Signs and first aid for heat stroke, heat exhaustion and muscle breakdown (rhabdo).",
+  },
+  {
+    id: "niosh-cold", group: "Signs",
+    title: "Cold-related Illnesses in Workers", publisher: "CDC NIOSH", year: "2026",
+    url: "https://www.cdc.gov/niosh/cold-stress/about/related-illness.html",
+    usedFor: "Signs and first aid for hypothermia and frostbite.",
+  },
+  {
+    id: "medline-asthma", group: "Signs",
+    title: "Signs of an asthma attack", publisher: "MedlinePlus, US National Library of Medicine", year: "2026",
+    url: "https://medlineplus.gov/ency/patientinstructions/000062.htm",
+    usedFor: "Early signs of an asthma attack, and the danger signs that need an emergency call.",
+  },
+  {
+    id: "nhs-asthma", group: "Signs",
+    title: "Asthma: how to treat an asthma attack", publisher: "NHS", year: "2026",
+    url: "https://www.nhs.uk/conditions/asthma/",
+    usedFor: "First steps in an asthma attack: sit up straight, use a reliever inhaler, and when to call for help.",
+  },
+  {
+    id: "aha-heart", group: "Signs",
+    title: "Warning Signs of a Heart Attack", publisher: "American Heart Association", year: "2024",
+    url: "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack",
+    usedFor: "Chest pain or pressure means calling the emergency number.",
+  },
+  {
     id: "open-meteo",
     group: "Data",
     title: "Open-Meteo weather, air quality and geocoding APIs",
@@ -216,7 +253,7 @@ export const SOURCES: Source[] = [
     year: "Live",
     url: "https://open-meteo.com/en/docs/air-quality-api",
     usedFor:
-      "All hourly PM2.5, PM10, ozone, temperature and humidity values. Licensed CC BY 4.0.",
+      "All hourly PM2.5, PM10, ozone, temperature, humidity and wind values. Licensed CC BY 4.0.",
   },
   {
     id: "saudi-pm25",

@@ -1,8 +1,8 @@
 import type { Conditions, HourRecord } from "./openmeteo";
 import {
   INDOOR_INFILTRATION, INHALATION, WHO_PM25_24H, DIRECT_SUN_F,
-  airVerdict, aqiCategory, cToF, doseUg, heatCategory, heatIndexF, heatVerdict,
-  isSaudiMiddayBan, pm25ToAqi, sensitiveReasons, worst,
+  airVerdict, aqiCategory, cToF, coldLabel, coldVerdict, doseUg, fToC, heatCategory, heatIndexF, heatVerdict,
+  isSaudiMiddayBan, pm25ToAqi, sensitiveReasons, windChillC, worst,
   type Effort, type Profile, type Verdict,
 } from "./science";
 
@@ -13,10 +13,12 @@ export interface PlannedHour extends HourRecord {
   driver: "PM2.5" | "PM10" | "Ozone";
   airLabel: string;
   feelsF: number;
+  /** Heat category, or the cold risk when cold is what matters. */
   heatLabel: string;
+  cold: boolean;
   verdict: Verdict;
   /** What makes this hour Take care or Avoid. */
-  limitedBy: ("air" | "heat" | "law")[];
+  limitedBy: ("air" | "heat" | "cold" | "law")[];
 }
 
 export interface Plan {
@@ -36,6 +38,7 @@ export interface WindowResult {
   verdict: Verdict;
   meanPm25: number;
   maxFeelsF: number;
+  minFeelsF: number;
   doseUg: number;
 }
 
@@ -66,20 +69,23 @@ export function dayHours(
         ["Ozone", h.aqiOzone ?? 0],
       ];
       const [driver, aqi] = candidates.reduce((a, b) => (b[1] > a[1] ? b : a));
-      const feelsF =
-        heatIndexF(cToF(h.tempC), h.humidity) +
-        (profile.directSun && isDaylightWork(h.time) ? DIRECT_SUN_F : 0);
+      const feelsF = h.tempC <= 0
+        ? cToF(windChillC(h.tempC, h.windKmh ?? 0))
+        : heatIndexF(cToF(h.tempC), h.humidity) +
+          (profile.directSun && isDaylightWork(h.time) ? DIRECT_SUN_F : 0);
 
       const air = airVerdict(aqi, sensitive);
       const heat = heatVerdict(feelsF);
+      const chill = coldVerdict(fToC(feelsF));
       const banned = isSaudiMiddayBan(
         conditions.place.countryCode, h.time, profile.outdoorWorker,
       );
-      const verdict = banned ? "avoid" : worst(air, heat);
+      const verdict = banned ? "avoid" : worst(worst(air, heat), chill);
       const limitedBy: PlannedHour["limitedBy"] = [];
       if (verdict !== "go") {
         if (air === verdict) limitedBy.push("air");
         if (heat === verdict) limitedBy.push("heat");
+        if (chill === verdict) limitedBy.push("cold");
         if (banned) limitedBy.push("law");
       }
       return {
@@ -90,7 +96,8 @@ export function dayHours(
         driver,
         airLabel: aqiCategory(aqi).label,
         feelsF,
-        heatLabel: heatCategory(feelsF).label,
+        heatLabel: chill === "go" ? heatCategory(feelsF).label : coldLabel(fToC(feelsF)),
+        cold: chill !== "go",
         verdict,
         limitedBy,
       };
@@ -121,6 +128,7 @@ export function evaluateWindow(
     verdict: picked.reduce<Verdict>((v, h) => worst(v, h.verdict), "go"),
     meanPm25: picked.reduce((sum, h) => sum + h.pm25, 0) / duration,
     maxFeelsF: Math.max(...picked.map((h) => h.feelsF)),
+    minFeelsF: Math.min(...picked.map((h) => h.feelsF)),
     doseUg: picked.reduce((sum, h) => sum + doseUg(h.pm25, rate, 60), 0),
   };
 }
@@ -156,6 +164,17 @@ export function compareWindows(
     (Math.abs(a.doseUg - b.doseUg) > 1e-9 ? a.doseUg - b.doseUg : 0) ||
     Math.abs(a.start - plannedStart) - Math.abs(b.start - plannedStart)
   );
+}
+
+export interface DayOption { date: string; best: WindowResult | null }
+
+/** A day to wait for: fewer Avoid hours than the chosen day, then fewer Take care hours, then the soonest. */
+export function betterDay(days: DayOption[], date: string): { date: string; best: WindowResult } | null {
+  const now = days.find((d) => d.date === date)?.best;
+  if (now && now.avoidHours === 0) return null;
+  return days
+    .filter((d): d is { date: string; best: WindowResult } => d.best !== null && d.date !== date && (!now || d.best.avoidHours < now.avoidHours))
+    .sort((a, b) => a.best.avoidHours - b.best.avoidHours || a.best.careHours - b.best.careHours || a.date.localeCompare(b.date))[0] ?? null;
 }
 
 export interface Actions {

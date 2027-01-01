@@ -21,6 +21,8 @@ export interface HourRecord {
   aqiOzone: number | null;
   tempC: number;
   humidity: number;
+  /** Wind at 10 m in km/h. Only used for wind chill, so an hour without it still counts. */
+  windKmh?: number | null;
 }
 
 export interface Conditions {
@@ -28,6 +30,8 @@ export interface Conditions {
   mode: "live" | "replay" | "sample";
   /** Local hour at the place when loaded; null when replaying a past day. */
   nowIso: string | null;
+  /** IANA time zone of the place, for calendar files. */
+  timeZone?: string;
   hours: HourRecord[];
 }
 
@@ -37,7 +41,7 @@ const WEATHER = "https://api.open-meteo.com/v1/forecast";
 const ARCHIVE = "https://archive-api.open-meteo.com/v1/archive";
 
 const AIR_FIELDS = "pm2_5,pm10,ozone,us_aqi_pm10,us_aqi_ozone";
-const WEATHER_FIELDS = "temperature_2m,relative_humidity_2m";
+const WEATHER_FIELDS = "temperature_2m,relative_humidity_2m,wind_speed_10m";
 
 /** CAMS global air quality starts in August 2022. */
 export const REPLAY_MIN = "2022-09-01";
@@ -87,6 +91,7 @@ export async function searchPlaces(
 type Series = (number | null)[];
 export interface HourlyResponse {
   utc_offset_seconds: number;
+  timezone?: string;
   hourly: { time: string[] } & Record<string, Series | string[]>;
 }
 
@@ -118,6 +123,7 @@ export function mergeHours(
       aqiOzone: numberAt(air.hourly.us_aqi_ozone, i),
       tempC,
       humidity,
+      windKmh: numberAt(weather.hourly.wind_speed_10m, w),
     });
   });
   return hours;
@@ -145,7 +151,10 @@ export function savedSample(): Conditions {
   return { place: RIYADH, mode: "sample", nowIso: null, hours: riyadhSample };
 }
 
-/** Live two-day forecast, or a past day when replayDate is given. */
+/** The air forecast covers four full days everywhere we checked; the fifth is cut short. */
+export const FORECAST_DAYS = 4;
+
+/** Live four-day forecast, or a past day when replayDate is given. */
 export async function loadConditions(
   place: Place,
   replayDate: string | null,
@@ -162,7 +171,7 @@ export async function loadConditions(
   };
   const range: Record<string, string> = replayDate
     ? { start_date: replayDate, end_date: replayDate }
-    : { forecast_days: "2" };
+    : { forecast_days: String(FORECAST_DAYS) };
 
   const airParams = new URLSearchParams({ ...base, ...range, hourly: AIR_FIELDS });
   const weatherParams = new URLSearchParams({
@@ -185,6 +194,7 @@ export async function loadConditions(
     nowIso: replayDate
       ? null
       : localHourIso(Date.now(), weather.utc_offset_seconds),
+    timeZone: weather.timezone,
     hours,
   };
   cache.set(cacheKey, { at: Date.now(), data });

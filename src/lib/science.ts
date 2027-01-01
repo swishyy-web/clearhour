@@ -125,6 +125,27 @@ export function heatIndexF(t: number, rh: number): number {
   return hi;
 }
 
+/** Wind chill in °C, from °C and km/h, for 0 °C and below. Under 5 km/h the air temperature is used. [eccc-wind-chill] */
+export function windChillC(t: number, windKmh: number): number {
+  if (t > 0 || windKmh < 5) return t;
+  const v = windKmh ** 0.16;
+  return 13.12 + 0.6215 * t - 11.37 * v + 0.3965 * t * v;
+}
+
+/**
+ * Environment Canada's risk bands. Our choice: Take care from its moderate band (-10), Avoid from its high band
+ * (-28), where bare skin can freeze in 10 to 30 minutes. [eccc-wind-chill]
+ */
+export function coldVerdict(feelsC: number): Verdict {
+  const c = Math.round(feelsC);
+  return c <= -28 ? "avoid" : c <= -10 ? "care" : "go";
+}
+
+export function coldLabel(feelsC: number): string {
+  const c = Math.round(feelsC);
+  return c <= -48 ? "Severe risk" : c <= -40 ? "Very high risk" : c <= -28 ? "High risk" : c <= -10 ? "Moderate risk" : "Low risk";
+}
+
 export interface HeatCategory {
   key: "none" | "caution" | "extreme-caution" | "danger" | "extreme-danger";
   label: string;
