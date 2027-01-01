@@ -32,6 +32,16 @@ It can also replay real past days back to September 2022, correct the forecast w
 
 ![Inside the airway while the planned hours pass, with the inhaled dose counting up](docs/airway.jpg)
 
+## Not shown in the video
+
+The video covers the main parts. These also work on the live site:
+
+- **Cold weather:** freezing hours are rated too, with Environment Canada's wind chill bands. Try Yakutsk.
+- **Try a day it can fix:** when no hour or day in the forecast is good, this button opens a real day where moving the time works.
+- **Save the plan as a link:** it reopens the same city, person and hours with the latest forecast.
+- **Comparison table:** how ClearHour differs from the AirNow app and the OSHA-NIOSH heat app.
+- **Local sensor:** enter a nearby PM2.5 reading to correct the forecast.
+
 ## How it is different
 
 Good free tools already rate the air or the heat. By their official pages (read on 1 January 2027), the [AirNow app](https://www.airnow.gov/airnow-mobile-app) shows current and forecast air quality, and the [OSHA-NIOSH heat app](https://www.cdc.gov/niosh/heat-stress/communication-resources/app.html) shows an hourly heat index with precautions, so a worker can compare the hours. ClearHour joins heat and air, picks the start for the whole shift, estimates the dust breathed in, and puts a number on each protective action. Neither page lists those. Other apps may offer some of them.
