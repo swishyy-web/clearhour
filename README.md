@@ -22,12 +22,17 @@ It matters because heat and dirty air add up. In a California study, deaths rose
 4. **Test what helps**: move the time, lower the effort, rest indoors, run an air cleaner, wear an N95. Bars show the PM2.5 breathed in after each step.
 5. **See it from the inside.** Two giant glass lungs stand in a desert. The light follows the hour, the dust storm follows that hour's PM2.5, and sand fills the lungs in proportion to the dose. Scrolling dives down the windpipe during your plan, then shows the better time. In the simulator, each action you switch on empties the lungs.
 6. **Send it** as a short English or Arabic message that works in any chat app.
+7. **Save the plan as a link.** It reopens the same city, person and hours with the latest forecast, so a supervisor can check it every day. The plan sits after the `#`, which browsers do not send to the server.
 
 It can also replay real past days back to September 2022, correct the forecast with a local sensor reading, and fall back to a saved real day if the API is down.
 
 ![The simulator, showing the inhaled dose falling with each action](docs/simulator.jpg)
 
 ![Inside the airway while the planned hours pass, with the inhaled dose counting up](docs/airway.jpg)
+
+## How it is different
+
+Good free tools already rate the air or the heat. By their official pages (read on 1 January 2027), the [AirNow app](https://www.airnow.gov/airnow-mobile-app) shows current and forecast air quality, and the [OSHA-NIOSH heat app](https://www.cdc.gov/niosh/heat-stress/communication-resources/app.html) shows an hourly heat index with precautions, so a worker can compare the hours. ClearHour joins heat and air, picks the start for the whole shift, estimates the dust breathed in, and puts a number on each protective action. Neither page lists those. Other apps may offer some of them.
 
 ## Does it help? A full-year test
 
@@ -60,7 +65,7 @@ npm run dev        # http://localhost:3000
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs the 53 unit tests |
+| `npm test` | Runs the 56 unit tests |
 | `npm run typecheck` | Checks types |
 | `npm run lint` | Runs ESLint |
 | `npm run backtest` | Repeats the full-year test (downloads about 5 MB once) |

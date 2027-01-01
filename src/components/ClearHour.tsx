@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDown, CloudOff, RotateCw, SlidersHorizontal } from "lucide-react";
 import { CitySearch } from "./CitySearch";
 import { HourDock } from "./HourDock";
 import { DayRibbon } from "./DayRibbon";
+import { Different } from "./Different";
 import { EvidenceDrawer } from "./EvidenceDrawer";
 import { PRESETS } from "@/lib/presets";
+import { planFromHash, type SavedPlan } from "@/lib/planlink";
 import { ProfileForm } from "./ProfileForm";
+import { Reach } from "./Reach";
 import { ShiftCard } from "./ShiftCard";
 import { Simulator } from "./Simulator";
 import { Stage, type Ride } from "./Stage";
@@ -95,16 +98,28 @@ function careSteps(w: WindowResult, profile: Profile): string[] {
   return steps;
 }
 
+const onHash = (changed: () => void) => {
+  addEventListener("hashchange", changed);
+  return () => removeEventListener("hashchange", changed);
+};
+
+/** Opens a saved plan link, or the default plan. */
 export function ClearHour() {
-  const [place, setPlace] = useState<Place>(RIYADH);
+  const hash = useSyncExternalStore(onHash, () => location.hash, () => "");
+  return <Planner key={hash} saved={planFromHash(hash)} />;
+}
+
+function Planner({ saved: opened }: { saved: SavedPlan | null }) {
+  const person = PRESETS.find((p) => p.name === opened?.who) ?? PRESETS[0];
+  const [place, setPlace] = useState<Place>(opened?.place ?? RIYADH);
   const [day, setDay] = useState<DayChoice | null>(null);
   const [replayDate, setReplayDate] = useState(REPLAY_START);
   // The weather archive runs a few days behind, so replay stops a week ago.
   const [maxReplay] = useState(() => new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10));
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
-  const [profile, setProfile] = useState<Profile>(PRESETS[0].profile);
-  const [plan, setPlan] = useState<Plan>(PRESETS[0].plan);
+  const [profile, setProfile] = useState<Profile>(person.profile);
+  const [plan, setPlan] = useState<Plan>(opened?.plan ?? person.plan);
   const [actions, setActions] = useState<Actions>(DEFAULT_ACTIONS);
   const [sensor, setSensor] = useState("");
   const [hour, setHour] = useState(12);
@@ -240,10 +255,12 @@ export function ClearHour() {
           </section>
 
           <YearTest who={ride.who} />
+          <Different />
 
           {ride.best && (
             <ShiftCard input={{ city: conditions.place.name, date: view.date, planned: ride.planned, best: ride.best, hours: ride.hours, earliest: plan.earliest, latest: plan.latest }} />
           )}
+          <Reach key={JSON.stringify([conditions.place, plan, who?.name])} saved={who ? { place: conditions.place, who: who.name, plan } : null} />
         </main>
       )}
       <footer className="bg-page/85 py-12 backdrop-blur-md">
